@@ -18,7 +18,7 @@ const customerVisits = (count: number) =>
  */
 export const fi: Messages = {
   app: {
-    documentTitle: "Siivousvuorojen hallinta",
+    documentTitle: "Siivouksen hallintapaneeli",
   },
   preferences: {
     label: "Näyttöasetukset",
@@ -83,7 +83,7 @@ export const fi: Messages = {
     cancelledTab: (count: number) => `Perutut vuorot (${count})`,
     allCovered: "Kaikki vuorot on osoitettu",
     unassignedHint:
-      "Valitse Osoita, niin käytettävissä olevat siivoojat järjestetään tuttuuden ja siirtymäajan mukaan.",
+      "Valitse Osoita, niin käytettävissä olevat siivoojat järjestetään ylityön, tuttuuden ja siirtymäajan mukaan.",
     noCancelled: "Ei peruttuja vuoroja · Pysyvä demon palautukseen asti",
     cancelledHint: "Pysyvä demon palautukseen asti",
     unassignedList: "Vapaat vuorot",

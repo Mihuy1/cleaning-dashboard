@@ -92,7 +92,7 @@ describe("i18n dictionaries", () => {
   it("FI copy keeps the glossary vocabulary and avoids the Finnish equivalents of avoided terms", () => {
     const copy = allText(fi);
     expect(copy).not.toMatch(
-      /työntekijä|henkilökun|henkilöstö|asiakkuu|klient|kotitalou|keikka|keikat|varaus|ajanvara|piiri|vyöhyke|postinumero/i,
+      /työntekijä|henkilökun|henkilöstö|asiakkuu|klient|kotitalou|keikka|keikat|varaus|ajanvara|piiri|vyöhyke|postinumero|siivousvuoro|lisätun/i,
     );
     for (const term of [
       "Siivooja",
@@ -110,7 +110,7 @@ describe("i18n dictionaries", () => {
 
   it("EN copy avoids non-glossary vocabulary", () => {
     expect(allText(en)).not.toMatch(
-      /\b(employee|worker|staff|client|household|job|appointment|booking|zone|district|postal area)s?\b/i,
+      /\b(employee|worker|staff|client|household|account|job|appointment|booking|cleaning shift|zone|district|postal area|location|extra hours?|regular cleaner|preferred cleaner|past shift|visit log|history entry)s?\b/i,
     );
   });
 });
