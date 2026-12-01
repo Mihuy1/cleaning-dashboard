@@ -1475,6 +1475,62 @@ describe("<App /> downstream impact lookahead", () => {
     }
   });
 
+  it("headlines the worst impact with (+N more) and lists every affected Shift when several are degraded", async () => {
+    const user = userEvent.setup();
+    const seed = createInitialState();
+    const unassigned = (id: string, customerId: string, startTime: string, endTime: string) => ({
+      id,
+      customerId,
+      startTime,
+      endTime,
+      cleanerId: null,
+      status: "unassigned" as const,
+    });
+    renderApp(
+      createMemoryStorage({
+        // Only Helmi Laine is active, so each Shift has exactly one candidate.
+        cleaners: seed.cleaners.map((cleaner) =>
+          cleaner.name === "Helmi Laine" ? cleaner : { ...cleaner, status: "absent" },
+        ),
+        shifts: [
+          unassigned("shift-a", "customer-5", "08:00", "09:00"),
+          unassigned("shift-b", "customer-8", "08:30", "09:30"),
+          unassigned("shift-c", "customer-4", "08:15", "08:45"),
+        ],
+      }),
+    );
+
+    await openDrawer(user, "08:00–09:00, Tiina Hämäläinen");
+    const strip = within(
+      within(getDrawer("Tiina Hämäläinen")).getByRole("group", {
+        name: "Downstream impact of assigning Helmi Laine",
+      }),
+    );
+    expect(
+      strip.getByText(
+        "Leaves 08:15–08:45 Juha Rantanen with 0 available Cleaners (+1 more)",
+      ),
+    ).toBeInTheDocument();
+    expect(strip.getByText(/^Critical/)).toBeInTheDocument();
+
+    await user.click(strip.getByRole("button", { name: "Details" }));
+    const items = within(
+      strip.getByRole("list", { name: "Affected Unassigned Shifts" }),
+    ).getAllByRole("listitem");
+    expect(items).toHaveLength(2);
+    expect(items[0]).toHaveTextContent(
+      "Critical: 08:15–08:45 · Juha Rantanen (Pasila)",
+    );
+    expect(items[1]).toHaveTextContent(
+      "Critical: 08:30–09:30 · Timo Lindholm (Pasila)",
+    );
+    for (const item of items) {
+      expect(item).toHaveTextContent(
+        "Before: 1 available Cleaner → After: 0 available Cleaners",
+      );
+    }
+  });
+
   it("stays quiet when the inspected Shift is the only Unassigned Shift", async () => {
     const user = userEvent.setup();
     renderApp(
