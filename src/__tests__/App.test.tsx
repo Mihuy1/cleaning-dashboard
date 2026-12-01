@@ -1058,6 +1058,18 @@ describe("<App /> Assignment Drawer", () => {
     await user.keyboard("{Escape}");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(getUnassignedCards()).toHaveLength(4);
+
+    // A click on the light backdrop beside the drawer closes it too, and
+    // focus returns to the Assign button that opened it.
+    const assign = within(
+      screen.getByRole("listitem", { name: "15:00–18:00, Katriina Salonen" }),
+    ).getByRole("button", { name: "Assign" });
+    await user.click(assign);
+    expect(getDrawer("Katriina Salonen")).toBeInTheDocument();
+    await user.click(screen.getByTestId("assignment-drawer-backdrop"));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(assign).toHaveFocus();
+    expect(getUnassignedCards()).toHaveLength(4);
   });
 
   it("Familiar Cleaner outranking: Sari Koskinen ranks Sofia Mäkinen #1 with exact visits, travel, and projected hours", async () => {
