@@ -1,10 +1,20 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { AlertCircle, X } from "lucide-react";
 import { getScheduleCounts, getShiftsByStatus } from "./app/selectors";
-import { useDashboardState } from "./app/useDashboardState";
+import { useDashboardState, type MutationResult } from "./app/useDashboardState";
+import {
+  ScheduleConfirmation,
+  type PendingConfirmation,
+} from "./components/dialog/ScheduleConfirmation";
 import { DashboardHeader } from "./components/header/DashboardHeader";
+import {
+  CancelledShiftGrid,
+  UnassignedShiftGrid,
+} from "./components/queue/QueueShiftGrids";
 import { ShiftQueue, type QueueTab } from "./components/queue/ShiftQueue";
 import { Timeline } from "./components/timeline/Timeline";
-import type { StorageLike } from "./data";
+import type { Shift, StorageLike } from "./data";
+import { useMessages } from "./i18n/useMessages";
 
 export interface AppProps {
   /** Storage backing persistence; defaults to `localStorage`. Injectable for tests. */
@@ -12,28 +22,136 @@ export interface AppProps {
 }
 
 export function App({ storage }: AppProps) {
-  const { state } = useDashboardState(storage);
+  const t = useMessages();
+  const { state, actions } = useDashboardState(storage);
   const [showDemoTip, setShowDemoTip] = useState(true);
   const [activeQueueTab, setActiveQueueTab] = useState<QueueTab>("unassigned");
+  const [selectedShiftId, setSelectedShiftId] = useState<string | null>(null);
+  const [pending, setPending] = useState<PendingConfirmation | null>(null);
+  const [actionFailed, setActionFailed] = useState(false);
+  const queueRef = useRef<HTMLElement>(null);
 
   const counts = getScheduleCounts(state);
+  const unassignedShifts = getShiftsByStatus(state, "unassigned");
+  const cancelledShifts = getShiftsByStatus(state, "cancelled");
+
+  const requestUnassign = (shift: Shift) =>
+    setPending({ kind: "unassignShift", shiftId: shift.id });
+  const requestCancel = (shift: Shift) =>
+    setPending({ kind: "cancelShift", shiftId: shift.id });
+
+  const selectQueueTab = (tab: QueueTab) => {
+    setActiveQueueTab(tab);
+    queueRef.current?.scrollIntoView?.({ behavior: "smooth", block: "nearest" });
+  };
+
+  const confirmPending = () => {
+    if (!pending) {
+      return;
+    }
+    let result: MutationResult = { ok: true };
+    switch (pending.kind) {
+      case "markAbsent":
+        result = actions.markCleanerAbsent(pending.cleanerId);
+        break;
+      case "markActive":
+        result = actions.markCleanerActive(pending.cleanerId);
+        break;
+      case "unassignShift":
+        result = actions.unassignShift(pending.shiftId);
+        break;
+      case "cancelShift":
+        result = actions.cancelShift(pending.shiftId);
+        break;
+      case "resetDemo":
+        actions.resetDemo();
+        setSelectedShiftId(null);
+        break;
+    }
+    if (
+      result.ok &&
+      (pending.kind === "unassignShift" || pending.kind === "cancelShift") &&
+      pending.shiftId === selectedShiftId
+    ) {
+      setSelectedShiftId(null);
+    }
+    setActionFailed(!result.ok);
+    setPending(null);
+  };
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
-      <main className="mx-auto max-w-[1560px] space-y-3 px-4 py-4 sm:px-6 lg:px-8">
+      <main
+        inert={pending !== null}
+        className="mx-auto max-w-[1560px] space-y-3 px-4 py-4 sm:px-6 lg:px-8"
+      >
+        {actionFailed && (
+          <div
+            role="alert"
+            className="flex items-center justify-between gap-3 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-800"
+          >
+            <span className="inline-flex items-center gap-2">
+              <AlertCircle aria-hidden="true" className="h-4 w-4 shrink-0 text-rose-600" />
+              {t.errors.actionFailed}
+            </span>
+            <button
+              type="button"
+              onClick={() => setActionFailed(false)}
+              aria-label={t.errors.dismiss}
+              className="rounded p-0.5 text-rose-600 hover:bg-rose-100"
+            >
+              <X aria-hidden="true" className="h-4 w-4" />
+            </button>
+          </div>
+        )}
         <DashboardHeader
           counts={counts}
           showDemoTip={showDemoTip}
           onDismissDemoTip={() => setShowDemoTip(false)}
+          onResetDemo={() => setPending({ kind: "resetDemo" })}
+          onSelectQueueTab={selectQueueTab}
         />
         <ShiftQueue
+          ref={queueRef}
           activeTab={activeQueueTab}
           onTabChange={setActiveQueueTab}
-          unassignedShifts={getShiftsByStatus(state, "unassigned")}
-          cancelledShifts={getShiftsByStatus(state, "cancelled")}
+          unassignedShifts={unassignedShifts}
+          cancelledShifts={cancelledShifts}
+          renderTabContent={(tab) =>
+            tab === "unassigned" ? (
+              // `onAssign` is wired to the Assignment Drawer by its own ticket.
+              <UnassignedShiftGrid
+                shifts={unassignedShifts}
+                onRequestCancel={requestCancel}
+              />
+            ) : (
+              <CancelledShiftGrid shifts={cancelledShifts} />
+            )
+          }
         />
-        <Timeline state={state} />
+        <Timeline
+          state={state}
+          onRequestStatusChange={(cleaner) =>
+            setPending({
+              kind: cleaner.status === "absent" ? "markActive" : "markAbsent",
+              cleanerId: cleaner.id,
+            })
+          }
+          selectedShiftId={selectedShiftId}
+          onSelectShift={setSelectedShiftId}
+          onRequestUnassign={requestUnassign}
+          onRequestCancel={requestCancel}
+        />
       </main>
+
+      {pending && (
+        <ScheduleConfirmation
+          pending={pending}
+          state={state}
+          onConfirm={confirmPending}
+          onCancel={() => setPending(null)}
+        />
+      )}
     </div>
   );
 }

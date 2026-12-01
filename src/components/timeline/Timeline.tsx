@@ -1,16 +1,23 @@
 import { useId, useMemo } from "react";
-import type { Cleaner, DashboardState } from "../../data";
+import type { Cleaner, DashboardState, Shift } from "../../data";
 import { getAssignedShiftsForCleaner } from "../../app/selectors";
 import { formatHourLabel } from "../../lib/format";
 import { useMessages } from "../../i18n/useMessages";
 import { CleanerSummary } from "./CleanerSummary";
 import { HourLabels } from "./HourLabels";
+import { SelectedShiftStrip } from "./SelectedShiftStrip";
 import { TimelineTrack } from "./TimelineTrack";
 import { computeTimelineAxis } from "./timelineAxis";
 
 interface TimelineProps {
   state: DashboardState;
   onRequestStatusChange?: (cleaner: Cleaner) => void;
+  /** Id of the selected Shift; only an assigned Shift shows as selected. */
+  selectedShiftId?: string | null;
+  /** Called with the Shift id to select, or `null` to clear the selection. */
+  onSelectShift?: (shiftId: string | null) => void;
+  onRequestUnassign?: (shift: Shift) => void;
+  onRequestCancel?: (shift: Shift) => void;
 }
 
 /**
@@ -18,10 +25,24 @@ interface TimelineProps {
  * per Cleaner. Desktop-first (≥ 1024px); below that each row stacks the
  * Cleaner summary above its own horizontally scrollable track.
  */
-export function Timeline({ state, onRequestStatusChange }: TimelineProps) {
+export function Timeline({
+  state,
+  onRequestStatusChange,
+  selectedShiftId = null,
+  onSelectShift,
+  onRequestUnassign,
+  onRequestCancel,
+}: TimelineProps) {
   const t = useMessages();
   const idPrefix = useId();
   const axis = useMemo(() => computeTimelineAxis(state.shifts), [state.shifts]);
+  const selectedShift = state.shifts.find(
+    (shift) => shift.id === selectedShiftId && shift.status === "assigned",
+  );
+  const onToggleSelect = onSelectShift
+    ? (shift: Shift) =>
+        onSelectShift(shift.id === selectedShift?.id ? null : shift.id)
+    : undefined;
 
   return (
     <section
@@ -79,6 +100,10 @@ export function Timeline({ state, onRequestStatusChange }: TimelineProps) {
                         cleaner={cleaner}
                         shifts={getAssignedShiftsForCleaner(state, cleaner.id)}
                         axis={axis}
+                        selectedShiftId={selectedShift?.id ?? null}
+                        onToggleSelect={onToggleSelect}
+                        onRequestUnassign={onRequestUnassign}
+                        onRequestCancel={onRequestCancel}
                       />
                     </div>
                   </div>
@@ -88,6 +113,16 @@ export function Timeline({ state, onRequestStatusChange }: TimelineProps) {
           </ul>
         </div>
       </div>
+
+      {selectedShift && onSelectShift && (
+        <SelectedShiftStrip
+          shift={selectedShift}
+          cleaner={state.cleaners.find((c) => c.id === selectedShift.cleanerId)}
+          onRequestUnassign={onRequestUnassign}
+          onRequestCancel={onRequestCancel}
+          onClose={() => onSelectShift(null)}
+        />
+      )}
     </section>
   );
 }
