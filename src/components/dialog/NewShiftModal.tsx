@@ -13,7 +13,7 @@ import {
   parseTimeToMinutes,
   type CreateShiftInput,
 } from "../../data";
-import { useMessages } from "../../i18n/useMessages";
+import { useLocale } from "../../i18n/useMessages";
 
 export interface NewShiftModalProps {
   /** Called with validated input; the caller creates the Shift and closes the modal. */
@@ -53,8 +53,9 @@ function validateTimes(startTime: string, endTime: string): TimeError | null {
  * Tab trapped inside, and focus returned to the trigger on close.
  */
 export function NewShiftModal({ onSubmit, onCancel }: NewShiftModalProps) {
-  const t = useMessages();
+  const { messages: t, format: f, clockFormat } = useLocale();
   const titleId = useId();
+  const hintId = useId();
   const descriptionId = useId();
   const errorId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
@@ -135,6 +136,12 @@ export function NewShiftModal({ onSubmit, onCancel }: NewShiftModalProps) {
 
   const startInvalid = error === "startInvalid";
   const endInvalid = error === "endInvalid" || error === "endNotAfterStart";
+  // Times are always typed in 24-hour HH:MM; in 12h mode a hint explains that.
+  const showHint = clockFormat === "12h";
+  const describedBy = (invalid: boolean) =>
+    [invalid ? errorId : null, showHint ? hintId : null]
+      .filter(Boolean)
+      .join(" ") || undefined;
   const fieldClass = (invalid: boolean) =>
     `${FIELD_CLASS} ${invalid ? "border-rose-400" : "border-slate-300"}`;
 
@@ -232,7 +239,7 @@ export function NewShiftModal({ onSubmit, onCancel }: NewShiftModalProps) {
                 placeholder={t.newShift.timePlaceholder}
                 value={startTime}
                 aria-invalid={startInvalid}
-                aria-describedby={startInvalid ? errorId : undefined}
+                aria-describedby={describedBy(startInvalid)}
                 onChange={(event) => changeStart(event.target.value)}
                 className={`tabular-nums ${fieldClass(startInvalid)}`}
               />
@@ -252,12 +259,18 @@ export function NewShiftModal({ onSubmit, onCancel }: NewShiftModalProps) {
                 placeholder={t.newShift.timePlaceholder}
                 value={endTime}
                 aria-invalid={endInvalid}
-                aria-describedby={endInvalid ? errorId : undefined}
+                aria-describedby={describedBy(endInvalid)}
                 onChange={(event) => changeEnd(event.target.value)}
                 className={`tabular-nums ${fieldClass(endInvalid)}`}
               />
             </div>
           </div>
+
+          {showHint && (
+            <p id={hintId} className="-mt-2 text-[11px] text-slate-500">
+              {t.newShift.timeHint(DEFAULT_START_TIME, f.time(DEFAULT_START_TIME))}
+            </p>
+          )}
 
           {error && (
             <p

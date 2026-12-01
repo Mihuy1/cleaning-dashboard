@@ -1,7 +1,6 @@
 import { evaluateCandidate, type DashboardState, type Shift } from "../../data";
 import { findCustomer, getAssignedShiftsForCleaner } from "../../app/selectors";
-import { formatHours, formatTimeRange } from "../../lib/format";
-import { useMessages } from "../../i18n/useMessages";
+import { useFormat, useMessages } from "../../i18n/useMessages";
 import { ConfirmDialog } from "./ConfirmDialog";
 
 /**
@@ -32,6 +31,7 @@ function ShiftSummary({
   state: DashboardState;
 }) {
   const t = useMessages();
+  const f = useFormat();
   if (!shift) {
     return null;
   }
@@ -40,7 +40,7 @@ function ShiftSummary({
     ? state.cleaners.find((c) => c.id === shift.cleanerId)
     : undefined;
   const rows: [string, string][] = [
-    [t.dialog.time, formatTimeRange(shift.startTime, shift.endTime)],
+    [t.dialog.time, f.timeRange(shift.startTime, shift.endTime)],
     [t.dialog.customer, customer?.name ?? t.timeline.unknownCustomer],
     [t.dialog.area, customer?.area ?? t.timeline.unknownArea],
   ];
@@ -68,6 +68,7 @@ export function ScheduleConfirmation({
   onCancel,
 }: ScheduleConfirmationProps) {
   const t = useMessages();
+  const f = useFormat();
   const common = { onConfirm, onCancel };
 
   switch (pending.kind) {
@@ -190,8 +191,8 @@ export function ScheduleConfirmation({
                       }`}
                     >
                       {t.dialog.overtimeAssign.versusCap(
-                        formatHours(projected),
-                        formatHours(cap),
+                        f.hours(projected),
+                        f.hours(cap),
                       )}
                     </dd>
                   </div>

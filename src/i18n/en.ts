@@ -4,17 +4,34 @@ import type {
   OvertimeReason,
   UnavailableReason,
 } from "../data";
+import type { ClockFormat } from "../lib/format";
 
 function plural(count: number, one: string, many: string): string {
   return count === 1 ? one : many;
 }
 
 /**
- * English UI copy. All user-facing strings live here so the localization
- * ticket can add a Finnish dictionary with the same shape (`Messages`).
- * Copy must follow GLOSSARY.md terms strictly.
+ * English UI copy. Every user-facing string lives here; the Finnish
+ * dictionary (`fi.ts`) has the same shape (`Messages`). Copy must follow
+ * GLOSSARY.md terms strictly.
  */
 export const en = {
+  app: {
+    documentTitle: "Cleaning Dashboard",
+  },
+  preferences: {
+    label: "Display preferences",
+    language: "Language",
+    clockFormat: "Clock format",
+    clock: {
+      "24h": "24h",
+      "12h": "12h",
+    } satisfies Record<ClockFormat, string>,
+    clockDescription: {
+      "24h": "24-hour clock",
+      "12h": "12-hour clock",
+    } satisfies Record<ClockFormat, string>,
+  },
   header: {
     title: "Daily Schedule",
     statusLabel: "Schedule status",
@@ -42,6 +59,8 @@ export const en = {
     startTime: "Start time (HH:MM)",
     endTime: "End time (HH:MM)",
     timePlaceholder: "HH:MM",
+    timeHint: (example: string, exampleDisplay: string) =>
+      `Enter times in 24-hour format, e.g. ${example} for ${exampleDisplay}.`,
     submit: "Create Shift",
     errors: {
       startInvalid: "Enter a valid start time in 24-hour HH:MM format (00:00–23:59).",

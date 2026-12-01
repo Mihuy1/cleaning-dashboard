@@ -1,8 +1,7 @@
 import { useId, useMemo } from "react";
 import type { Cleaner, DashboardState, Shift } from "../../data";
 import { getAssignedShiftsForCleaner } from "../../app/selectors";
-import { formatHourLabel } from "../../lib/format";
-import { useMessages } from "../../i18n/useMessages";
+import { useFormat, useMessages } from "../../i18n/useMessages";
 import { CleanerSummary } from "./CleanerSummary";
 import { HourLabels } from "./HourLabels";
 import { SelectedShiftStrip } from "./SelectedShiftStrip";
@@ -34,6 +33,7 @@ export function Timeline({
   onRequestCancel,
 }: TimelineProps) {
   const t = useMessages();
+  const f = useFormat();
   const idPrefix = useId();
   const axis = useMemo(() => computeTimelineAxis(state.shifts), [state.shifts]);
   const selectedShift = state.shifts.find(
@@ -57,7 +57,7 @@ export function Timeline({
                 {t.timeline.cleanersHeading(state.cleaners.length)}
               </h2>
               <span className="tabular-nums text-[11px] font-medium text-slate-400">
-                {formatHourLabel(axis.startHour)}–{formatHourLabel(axis.endHour)}
+                {f.hourLabel(axis.startHour)}–{f.hourLabel(axis.endHour)}
               </span>
             </div>
             <HourLabels axis={axis} label={t.timeline.hoursAxis} className="h-8" />

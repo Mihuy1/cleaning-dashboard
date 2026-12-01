@@ -37,7 +37,7 @@ const VALID_SHIFT_STATUSES: ReadonlySet<string> = new Set<ShiftStatus>([
   "cancelled",
 ]);
 
-function getDefaultStorage(): StorageLike | null {
+export function getDefaultStorage(): StorageLike | null {
   try {
     if (
       typeof globalThis !== "undefined" &&

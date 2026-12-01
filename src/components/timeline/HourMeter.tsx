@@ -1,5 +1,4 @@
-import { formatHours } from "../../lib/format";
-import { useMessages } from "../../i18n/useMessages";
+import { useFormat, useMessages } from "../../i18n/useMessages";
 
 interface HourMeterProps {
   /** Accessible group name, e.g. "Daily hours". */
@@ -21,6 +20,7 @@ export function HourMeter({
   barClassName,
 }: HourMeterProps) {
   const t = useMessages();
+  const f = useFormat();
   const isOverCap = worked > cap;
   const percent = cap > 0 ? Math.max(0, Math.min(100, (worked / cap) * 100)) : 100;
 
@@ -33,7 +33,7 @@ export function HourMeter({
             isOverCap ? "text-amber-700" : "text-slate-700"
           }`}
         >
-          {formatHours(worked)} / {formatHours(cap)}
+          {f.hours(worked)} / {f.hours(cap)}
           {isOverCap && <span className="sr-only"> ({t.timeline.overCap})</span>}
         </span>
       </div>

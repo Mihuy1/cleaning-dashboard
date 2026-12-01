@@ -5,8 +5,7 @@ import {
   type Shift,
 } from "../../data";
 import { findCustomer, getFamiliarVisitsCount } from "../../app/selectors";
-import { formatHours, formatTimeRange } from "../../lib/format";
-import { useMessages } from "../../i18n/useMessages";
+import { useFormat, useMessages } from "../../i18n/useMessages";
 import { axisPercent, type TimelineAxis } from "./timelineAxis";
 
 export interface ShiftBlockActions {
@@ -41,13 +40,14 @@ export function ShiftBlock({
   onRequestCancel,
 }: ShiftBlockProps) {
   const t = useMessages();
+  const f = useFormat();
   const customer = findCustomer(shift.customerId);
   const customerName = customer?.name ?? t.timeline.unknownCustomer;
   const startMinutes = parseTimeToMinutes(shift.startTime);
   const endMinutes = parseTimeToMinutes(shift.endTime);
   const left = axisPercent(axis, startMinutes);
   const width = axisPercent(axis, endMinutes) - left;
-  const timeRange = formatTimeRange(shift.startTime, shift.endTime);
+  const timeRange = f.timeRange(shift.startTime, shift.endTime);
   const familiarVisits = getFamiliarVisitsCount(shift.customerId, cleanerId);
 
   const content = (
@@ -76,7 +76,7 @@ export function ShiftBlock({
             </span>
           )}
           <span className="tabular-nums text-[10px] font-medium text-slate-500">
-            {formatHours(getShiftDurationHours(shift))}
+            {f.hours(getShiftDurationHours(shift))}
           </span>
         </span>
       </span>

@@ -6,8 +6,8 @@ import type {
   ShiftImpactItem,
 } from "../../data";
 import type { Messages } from "../../i18n/en";
-import { useMessages } from "../../i18n/useMessages";
-import { formatHours, formatTimeRange } from "../../lib/format";
+import { useFormat, useMessages } from "../../i18n/useMessages";
+import type { Formatter } from "../../lib/format";
 
 const SEVERITY_STYLES: Record<
   ImpactSeverity,
@@ -46,10 +46,14 @@ interface ImpactCopy {
 }
 
 /** Builds localized copy for one affected Shift from structured impact data. */
-function describeImpact(item: ShiftImpactItem, t: Messages): ImpactCopy {
+function describeImpact(
+  item: ShiftImpactItem,
+  t: Messages,
+  f: Formatter,
+): ImpactCopy {
   const { headline, value } = t.impact;
   const shift = t.impact.shiftLabel(
-    formatTimeRange(item.shift.startTime, item.shift.endTime),
+    f.timeRange(item.shift.startTime, item.shift.endTime),
     item.customer?.name ?? t.timeline.unknownCustomer,
   );
 
@@ -68,14 +72,14 @@ function describeImpact(item: ShiftImpactItem, t: Messages): ImpactCopy {
       };
     case "increases_overtime":
       return {
-        headline: headline.increasesOvertime(formatHours(item.addedOvertimeHours), shift),
+        headline: headline.increasesOvertime(f.hours(item.addedOvertimeHours), shift),
         before: value.cleanerOvertime(
           item.before.cleanerName,
-          formatHours(item.before.overtimeHours),
+          f.hours(item.before.overtimeHours),
         ),
         after: value.cleanerOvertime(
           item.after.cleanerName,
-          formatHours(item.after.overtimeHours),
+          f.hours(item.after.overtimeHours),
         ),
       };
     case "loses_familiar":
@@ -121,6 +125,7 @@ export interface CandidateImpactStripProps {
  */
 export function CandidateImpactStrip({ cleanerName, impact }: CandidateImpactStripProps) {
   const t = useMessages();
+  const f = useFormat();
   const detailsId = useId();
   const [expanded, setExpanded] = useState(false);
 
@@ -132,7 +137,7 @@ export function CandidateImpactStrip({ cleanerName, impact }: CandidateImpactStr
   const styles = SEVERITY_STYLES[severity];
   const Icon = severity === "caution" ? Info : AlertTriangle;
   const extra = impact.impacts.length - 1;
-  const headline = describeImpact(impact.impacts[0], t).headline;
+  const headline = describeImpact(impact.impacts[0], t, f).headline;
   const fullHeadline = extra > 0 ? `${headline} ${t.impact.moreShifts(extra)}` : headline;
 
   return (
@@ -172,7 +177,7 @@ export function CandidateImpactStrip({ cleanerName, impact }: CandidateImpactStr
           className={`m-0 mt-2 list-none space-y-1.5 border-t p-0 pt-2 ${styles.divider}`}
         >
           {impact.impacts.map((item) => {
-            const copy = describeImpact(item, t);
+            const copy = describeImpact(item, t, f);
             const itemStyles = SEVERITY_STYLES[item.severity];
             return (
               <li
@@ -187,7 +192,7 @@ export function CandidateImpactStrip({ cleanerName, impact }: CandidateImpactStr
                   <span className="sr-only">{t.impact.severity[item.severity]}: </span>
                   <span className="tabular-nums font-semibold text-slate-900">
                     {t.impact.shiftDetails(
-                      formatTimeRange(item.shift.startTime, item.shift.endTime),
+                      f.timeRange(item.shift.startTime, item.shift.endTime),
                       item.customer?.name ?? t.timeline.unknownCustomer,
                       item.customer?.area ?? t.timeline.unknownArea,
                     )}

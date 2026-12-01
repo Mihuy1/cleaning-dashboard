@@ -15,8 +15,7 @@ import {
   type Shift,
 } from "../../data";
 import { findCustomer, getAssignmentCandidates } from "../../app/selectors";
-import { formatHours, formatTimeRange } from "../../lib/format";
-import { useMessages } from "../../i18n/useMessages";
+import { useFormat, useMessages } from "../../i18n/useMessages";
 import { CandidateCard } from "./CandidateCard";
 import { UnavailableCandidates } from "./UnavailableCandidates";
 
@@ -55,6 +54,7 @@ export function AssignmentDrawer({
   renderCandidateDetails,
 }: AssignmentDrawerProps) {
   const t = useMessages();
+  const f = useFormat();
   const eyebrowId = useId();
   const titleId = useId();
   const panelRef = useRef<HTMLElement>(null);
@@ -148,13 +148,13 @@ export function AssignmentDrawer({
                 <dt className="sr-only">{t.drawer.time}</dt>
                 <Clock aria-hidden="true" className="h-3.5 w-3.5 text-slate-400" />
                 <dd className="m-0 tabular-nums font-medium text-slate-800">
-                  {formatTimeRange(shift.startTime, shift.endTime)}
+                  {f.timeRange(shift.startTime, shift.endTime)}
                 </dd>
               </div>
               <div>
                 <dt className="sr-only">{t.drawer.duration}</dt>
                 <dd className="m-0 tabular-nums rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium text-slate-700">
-                  {formatHours(getShiftDurationHours(shift))}
+                  {f.hours(getShiftDurationHours(shift))}
                 </dd>
               </div>
             </dl>
