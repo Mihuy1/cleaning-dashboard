@@ -509,4 +509,36 @@ describe("<App /> display preference persistence", () => {
     ).toBeInTheDocument();
     expect(getCleanerRow("Aino Korhonen").getByText("Poissa")).toBeInTheDocument();
   });
+  it("Reset Demo restores the seed schedule but keeps the display preferences", async () => {
+    const user = userEvent.setup();
+    const storage = createMemoryStorage();
+    renderApp(storage);
+    await markAbsent(user, "Aino Korhonen", "Mark Absent");
+    await switchLanguage(user, "FI");
+    await switchClock(user, "12h");
+
+    await user.click(screen.getByRole("button", { name: "Palauta demo" }));
+    await user.click(
+      within(screen.getByRole("dialog", { name: "Palauta demo" })).getByRole(
+        "button",
+        { name: "Palauta demo" },
+      ),
+    );
+
+    expect(getCleanerRow("Aino Korhonen").getByText("Aktiivinen")).toBeInTheDocument();
+    expect(preferenceButton("Kieli", "FI")).toHaveAttribute("aria-pressed", "true");
+    expect(preferenceButton("Kellonajan muoto", "12h")).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(
+      getCleanerRow("Aino Korhonen").getByRole("listitem", {
+        name: "8:00 AM–9:30 AM, Sari Koskinen",
+      }),
+    ).toBeInTheDocument();
+    expect(JSON.parse(storage.store.get(PREFERENCES_STORAGE_KEY) ?? "{}")).toEqual({
+      locale: "fi",
+      clockFormat: "12h",
+    });
+  });
 });
