@@ -50,3 +50,20 @@ export {
   resetState,
   saveState,
 } from "./storage";
+
+export type {
+  CandidateImpactSummary,
+  ForcesOvertimeImpact,
+  ImpactCleanerSnapshot,
+  ImpactKind,
+  ImpactSeverity,
+  IncreasesOvertimeImpact,
+  LosesFamiliarImpact,
+  NoCandidatesImpact,
+  ShiftImpactItem,
+} from "./impact";
+export {
+  evaluateCandidateImpact,
+  evaluateCandidateImpacts,
+  getOvertimeHours,
+} from "./impact";
