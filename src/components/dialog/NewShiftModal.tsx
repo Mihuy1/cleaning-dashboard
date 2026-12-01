@@ -23,15 +23,20 @@ const DEFAULT_END_TIME = "15:00";
 const FIELD_CLASS =
   "mt-1.5 w-full rounded-lg border bg-white px-3 py-2 text-sm text-slate-900 focus:outline-2 focus:outline-offset-0 focus:outline-teal-600";
 
-/** Validates a Shift's time window: strict `HH:MM` and `startTime < endTime`. */
+/**
+ * Validates a Shift's time window (surrounding whitespace ignored): strict
+ * `HH:MM` and `startTime < endTime`.
+ */
 function validateTimes(startTime: string, endTime: string): TimeError | null {
-  if (!isValidTimeString(startTime)) {
+  const start = startTime.trim();
+  const end = endTime.trim();
+  if (!isValidTimeString(start)) {
     return "startInvalid";
   }
-  if (!isValidTimeString(endTime)) {
+  if (!isValidTimeString(end)) {
     return "endInvalid";
   }
-  if (parseTimeToMinutes(startTime) >= parseTimeToMinutes(endTime)) {
+  if (parseTimeToMinutes(start) >= parseTimeToMinutes(end)) {
     return "endNotAfterStart";
   }
   return null;
