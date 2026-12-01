@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { AlertCircle, X } from "lucide-react";
 import { getScheduleCounts, getShiftsByStatus } from "./app/selectors";
 import { useDashboardState, type MutationResult } from "./app/useDashboardState";
+import { NewShiftModal } from "./components/dialog/NewShiftModal";
 import {
   ScheduleConfirmation,
   type PendingConfirmation,
@@ -13,7 +14,7 @@ import {
 } from "./components/queue/QueueShiftGrids";
 import { ShiftQueue, type QueueTab } from "./components/queue/ShiftQueue";
 import { Timeline } from "./components/timeline/Timeline";
-import type { Shift, StorageLike } from "./data";
+import type { CreateShiftInput, Shift, StorageLike } from "./data";
 import { useMessages } from "./i18n/useMessages";
 
 export interface AppProps {
@@ -28,6 +29,7 @@ export function App({ storage }: AppProps) {
   const [activeQueueTab, setActiveQueueTab] = useState<QueueTab>("unassigned");
   const [selectedShiftId, setSelectedShiftId] = useState<string | null>(null);
   const [pending, setPending] = useState<PendingConfirmation | null>(null);
+  const [newShiftOpen, setNewShiftOpen] = useState(false);
   const [actionFailed, setActionFailed] = useState(false);
   const queueRef = useRef<HTMLElement>(null);
 
@@ -79,10 +81,19 @@ export function App({ storage }: AppProps) {
     setPending(null);
   };
 
+  const submitNewShift = (input: CreateShiftInput) => {
+    const result = actions.createShift(input);
+    setActionFailed(!result.ok);
+    if (result.ok) {
+      setActiveQueueTab("unassigned");
+    }
+    setNewShiftOpen(false);
+  };
+
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
       <main
-        inert={pending !== null}
+        inert={pending !== null || newShiftOpen}
         className="mx-auto max-w-[1560px] space-y-3 px-4 py-4 sm:px-6 lg:px-8"
       >
         {actionFailed && (
@@ -108,6 +119,7 @@ export function App({ storage }: AppProps) {
           counts={counts}
           showDemoTip={showDemoTip}
           onDismissDemoTip={() => setShowDemoTip(false)}
+          onNewShift={() => setNewShiftOpen(true)}
           onResetDemo={() => setPending({ kind: "resetDemo" })}
           onSelectQueueTab={selectQueueTab}
         />
@@ -143,6 +155,13 @@ export function App({ storage }: AppProps) {
           onRequestCancel={requestCancel}
         />
       </main>
+
+      {newShiftOpen && (
+        <NewShiftModal
+          onSubmit={submitNewShift}
+          onCancel={() => setNewShiftOpen(false)}
+        />
+      )}
 
       {pending && (
         <ScheduleConfirmation
