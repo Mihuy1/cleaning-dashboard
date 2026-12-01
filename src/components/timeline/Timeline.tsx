@@ -10,13 +10,13 @@ import { computeTimelineAxis } from "./timelineAxis";
 
 interface TimelineProps {
   state: DashboardState;
-  onRequestStatusChange?: (cleaner: Cleaner) => void;
+  onRequestStatusChange: (cleaner: Cleaner) => void;
   /** Id of the selected Shift; only an assigned Shift shows as selected. */
-  selectedShiftId?: string | null;
+  selectedShiftId: string | null;
   /** Called with the Shift id to select, or `null` to clear the selection. */
-  onSelectShift?: (shiftId: string | null) => void;
-  onRequestUnassign?: (shift: Shift) => void;
-  onRequestCancel?: (shift: Shift) => void;
+  onSelectShift: (shiftId: string | null) => void;
+  onRequestUnassign: (shift: Shift) => void;
+  onRequestCancel: (shift: Shift) => void;
 }
 
 /**
@@ -27,7 +27,7 @@ interface TimelineProps {
 export function Timeline({
   state,
   onRequestStatusChange,
-  selectedShiftId = null,
+  selectedShiftId,
   onSelectShift,
   onRequestUnassign,
   onRequestCancel,
@@ -39,10 +39,8 @@ export function Timeline({
   const selectedShift = state.shifts.find(
     (shift) => shift.id === selectedShiftId && shift.status === "assigned",
   );
-  const onToggleSelect = onSelectShift
-    ? (shift: Shift) =>
-        onSelectShift(shift.id === selectedShift?.id ? null : shift.id)
-    : undefined;
+  const onToggleSelect = (shift: Shift) =>
+    onSelectShift(shift.id === selectedShift?.id ? null : shift.id);
 
   return (
     <section
@@ -114,7 +112,7 @@ export function Timeline({
         </div>
       </div>
 
-      {selectedShift && onSelectShift && (
+      {selectedShift && (
         <SelectedShiftStrip
           shift={selectedShift}
           cleaner={state.cleaners.find((c) => c.id === selectedShift.cleanerId)}

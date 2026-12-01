@@ -12,8 +12,8 @@ interface CleanerSummaryProps {
   cleaner: Cleaner;
   shifts: readonly Shift[];
   headingId: string;
-  /** Opens the Mark Absent / Mark Active confirmation; disabled when omitted. */
-  onRequestStatusChange?: (cleaner: Cleaner) => void;
+  /** Opens the Mark Absent / Mark Active confirmation. */
+  onRequestStatusChange: (cleaner: Cleaner) => void;
 }
 
 /** Pinned Cleaner column: name, status pill, home Area, hour meters, status action. */
@@ -82,12 +82,11 @@ export function CleanerSummary({
 
         <button
           type="button"
-          disabled={!onRequestStatusChange}
-          onClick={() => onRequestStatusChange?.(cleaner)}
-          className={`inline-flex shrink-0 items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
+          onClick={() => onRequestStatusChange(cleaner)}
+          className={`inline-flex shrink-0 items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium transition-colors ${
             isAbsent
-              ? "border-emerald-200 bg-emerald-50 text-emerald-700 enabled:hover:bg-emerald-100"
-              : "border-slate-200 bg-white text-slate-600 enabled:hover:border-rose-300 enabled:hover:bg-rose-50 enabled:hover:text-rose-700"
+              ? "border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
+              : "border-slate-200 bg-white text-slate-600 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700"
           }`}
         >
           {isAbsent ? (

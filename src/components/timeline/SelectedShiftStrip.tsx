@@ -6,8 +6,8 @@ import { useFormat, useMessages } from "../../i18n/useMessages";
 interface SelectedShiftStripProps {
   shift: Shift;
   cleaner: Cleaner | undefined;
-  onRequestUnassign?: (shift: Shift) => void;
-  onRequestCancel?: (shift: Shift) => void;
+  onRequestUnassign: (shift: Shift) => void;
+  onRequestCancel: (shift: Shift) => void;
   onClose: () => void;
 }
 
@@ -62,26 +62,22 @@ export function SelectedShiftStrip({
       </div>
 
       <div className="flex items-center gap-2">
-        {onRequestUnassign && (
-          <button
-            type="button"
-            onClick={() => onRequestUnassign(shift)}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50"
-          >
-            <UserMinus aria-hidden="true" className="h-3.5 w-3.5" />
-            {t.timeline.unassign}
-          </button>
-        )}
-        {onRequestCancel && (
-          <button
-            type="button"
-            onClick={() => onRequestCancel(shift)}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3 py-1 text-xs font-medium text-rose-700 transition-colors hover:bg-rose-100"
-          >
-            <Ban aria-hidden="true" className="h-3.5 w-3.5" />
-            {t.timeline.cancelShift}
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={() => onRequestUnassign(shift)}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50"
+        >
+          <UserMinus aria-hidden="true" className="h-3.5 w-3.5" />
+          {t.timeline.unassign}
+        </button>
+        <button
+          type="button"
+          onClick={() => onRequestCancel(shift)}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3 py-1 text-xs font-medium text-rose-700 transition-colors hover:bg-rose-100"
+        >
+          <Ban aria-hidden="true" className="h-3.5 w-3.5" />
+          {t.timeline.cancelShift}
+        </button>
         <button
           type="button"
           onClick={onClose}

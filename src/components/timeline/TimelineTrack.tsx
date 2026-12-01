@@ -9,7 +9,7 @@ interface TimelineTrackProps extends ShiftBlockActions {
   /** The Cleaner's assigned Shifts, sorted by start time. */
   shifts: readonly Shift[];
   axis: TimelineAxis;
-  selectedShiftId?: string | null;
+  selectedShiftId: string | null;
 }
 
 /** One Cleaner's horizontal track with hour gridlines and Shift cards. */
@@ -17,7 +17,7 @@ export function TimelineTrack({
   cleaner,
   shifts,
   axis,
-  selectedShiftId = null,
+  selectedShiftId,
   ...actions
 }: TimelineTrackProps) {
   const t = useMessages();
