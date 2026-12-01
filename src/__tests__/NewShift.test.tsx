@@ -113,6 +113,19 @@ describe("<App /> New Shift modal", () => {
     expect(card.getByRole("button", { name: "Assign" })).toBeInTheDocument();
     expect(card.getByRole("button", { name: "Cancel" })).toBeInTheDocument();
 
+    // The new Shift's Assign button opens the Assignment Drawer for that Shift.
+    await user.click(card.getByRole("button", { name: "Assign" }));
+    const drawer = screen.getByRole("dialog");
+    expect(drawer).toHaveAttribute("aria-modal", "true");
+    expect(
+      within(drawer).getByRole("heading", { level: 2, name: "Katriina Salonen" }),
+    ).toBeInTheDocument();
+    expect(drawer).toHaveTextContent("09:30–11:00");
+    await user.click(
+      within(drawer).getByRole("button", { name: "Close Assignment Drawer" }),
+    );
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+
     // Persisted: a fresh mount over the same storage shows the new Shift.
     unmount();
     renderApp(storage);
