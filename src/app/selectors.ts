@@ -1,9 +1,11 @@
 import {
   CUSTOMERS,
   evaluateAllCandidates,
+  evaluateCandidateImpacts,
   getRankedAvailableCandidates,
   parseTimeToMinutes,
   type CandidateEvaluation,
+  type CandidateImpactSummary,
   type Customer,
   type DashboardState,
   type Shift,
@@ -106,4 +108,20 @@ export function getAssignmentCandidates(
       (candidate) => !candidate.isAvailable,
     ),
   };
+}
+
+/**
+ * Downstream impact of each available Cleaner for an Unassigned Shift, keyed
+ * by Cleaner id. Baseline rankings of the other Unassigned Shifts are shared.
+ */
+export function getCandidateImpacts(
+  state: DashboardState,
+  shift: Shift,
+): Map<string, CandidateImpactSummary> {
+  const candidateIds = getRankedAvailableCandidates(
+    shift,
+    state.cleaners,
+    state.shifts,
+  ).map((candidate) => candidate.cleaner.id);
+  return evaluateCandidateImpacts(state, shift, candidateIds);
 }

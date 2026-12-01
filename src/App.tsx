@@ -1,6 +1,10 @@
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { AlertCircle, X } from "lucide-react";
-import { getScheduleCounts, getShiftsByStatus } from "./app/selectors";
+import {
+  getCandidateImpacts,
+  getScheduleCounts,
+  getShiftsByStatus,
+} from "./app/selectors";
 import { useDashboardState, type MutationResult } from "./app/useDashboardState";
 import { NewShiftModal } from "./components/dialog/NewShiftModal";
 import {
@@ -8,6 +12,7 @@ import {
   type PendingConfirmation,
 } from "./components/dialog/ScheduleConfirmation";
 import { AssignmentDrawer } from "./components/drawer/AssignmentDrawer";
+import { CandidateImpactStrip } from "./components/drawer/CandidateImpactStrip";
 import { DashboardHeader } from "./components/header/DashboardHeader";
 import {
   CancelledShiftGrid,
@@ -50,6 +55,13 @@ export function App({ storage }: AppProps) {
   if (assignShiftId !== null && drawerShift === null) {
     setAssignShiftId(null);
   }
+
+  // 1-step downstream impact per candidate, recomputed only when the schedule
+  // or the inspected Shift changes.
+  const candidateImpacts = useMemo(
+    () => (drawerShift ? getCandidateImpacts(state, drawerShift) : null),
+    [state, drawerShift],
+  );
 
   const assignCandidate = (candidate: CandidateEvaluation) => {
     if (!drawerShift) {
@@ -205,6 +217,15 @@ export function App({ storage }: AppProps) {
           onClose={() => setAssignShiftId(null)}
           onAssign={assignCandidate}
           onRequestCancel={requestCancel}
+          renderCandidateDetails={(candidate) => {
+            const impact = candidateImpacts?.get(candidate.cleaner.id);
+            return impact ? (
+              <CandidateImpactStrip
+                cleanerName={candidate.cleaner.name}
+                impact={impact}
+              />
+            ) : null;
+          }}
         />
       )}
 

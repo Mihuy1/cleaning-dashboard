@@ -1,4 +1,9 @@
-import type { CleanerStatus, OvertimeReason, UnavailableReason } from "../data";
+import type {
+  CleanerStatus,
+  ImpactSeverity,
+  OvertimeReason,
+  UnavailableReason,
+} from "../data";
 
 function plural(count: number, one: string, many: string): string {
   return count === 1 ? one : many;
@@ -144,6 +149,52 @@ export const en = {
       overlap: "Time overlap",
       travel_buffer: "Not enough travel buffer",
     } satisfies Record<UnavailableReason, string>,
+  },
+  impact: {
+    label: (cleanerName: string) => `Downstream impact of assigning ${cleanerName}`,
+    severity: {
+      critical: "Critical",
+      warning: "Warning",
+      caution: "Caution",
+    } satisfies Record<ImpactSeverity, string>,
+    moreShifts: (count: number) => `(+${count} more)`,
+    details: "Details",
+    hide: "Hide",
+    affectedShifts: "Affected Unassigned Shifts",
+    shiftLabel: (timeRange: string, customerName: string) =>
+      `${timeRange} ${customerName}`,
+    shiftDetails: (timeRange: string, customerName: string, area: string) =>
+      `${timeRange} · ${customerName} (${area})`,
+    before: "Before",
+    after: "After",
+    headline: {
+      noCandidates: (shift: string) =>
+        `Leaves ${shift} with 0 available Cleaners`,
+      forcesOvertime: (shift: string) => `Forces Overtime on ${shift}`,
+      increasesOvertime: (hours: string, shift: string) =>
+        `+${hours} more Overtime on ${shift}`,
+      noFamiliarLeft: (shift: string) => `No Familiar Cleaner left for ${shift}`,
+      losesBestFamiliar: (shift: string) =>
+        `Loses best Familiar Cleaner on ${shift}`,
+      familiarNeedsOvertime: (cleanerName: string, shift: string) =>
+        `Best Familiar Cleaner (${cleanerName}) on ${shift} now requires Overtime`,
+    },
+    value: {
+      availableCleaners: (count: number) =>
+        `${count} available ${plural(count, "Cleaner", "Cleaners")}`,
+      nonOvertimeCleaners: (count: number) =>
+        `${count} non-Overtime ${plural(count, "Cleaner", "Cleaners")}`,
+      overtimeOnly: (count: number) =>
+        `Overtime only (${count} ${plural(count, "Cleaner", "Cleaners")})`,
+      cleanerOvertime: (cleanerName: string, hours: string) =>
+        `${cleanerName} (+${hours} Overtime)`,
+      familiarCleaner: (cleanerName: string, visits: number) =>
+        `${cleanerName} (${visits} past ${plural(visits, "Customer Visit", "Customer Visits")})`,
+      familiarCleanerNoOvertime: (cleanerName: string, visits: number) =>
+        `${cleanerName} (${visits} past ${plural(visits, "Customer Visit", "Customer Visits")}, no Overtime)`,
+      noFamiliarLeft: "No Familiar Cleaner left",
+      noNonOvertimeFamiliarLeft: "No non-Overtime Familiar Cleaner left",
+    },
   },
   dialog: {
     close: "Close dialog",
