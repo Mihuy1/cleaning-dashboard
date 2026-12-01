@@ -613,6 +613,38 @@ describe("<App /> Shift selection, Unassign, and Cancel Shift", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("drops the selection when the selected Shift leaves the timeline, so a reassigned Shift is not re-selected", async () => {
+    const user = userEvent.setup();
+    renderApp();
+
+    await user.click(getSelectButton("Aino Korhonen", "08:00–09:30, Sari Koskinen"));
+    expect(
+      screen.getByRole("region", { name: "Selected Shift details" }),
+    ).toBeInTheDocument();
+
+    await markAbsent(user, "Aino Korhonen");
+    expect(
+      screen.queryByRole("region", { name: "Selected Shift details" }),
+    ).not.toBeInTheDocument();
+
+    await openDrawer(user, "08:00–09:30, Sari Koskinen");
+    await user.click(
+      within(getDrawer("Sari Koskinen")).getByRole("button", {
+        name: "Assign Sofia Mäkinen",
+      }),
+    );
+
+    const card = within(
+      getCleanerRow("Sofia Mäkinen").getByRole("listitem", {
+        name: "08:00–09:30, Sari Koskinen",
+      }),
+    );
+    expect(card.getByRole("button", { pressed: false })).toBeInTheDocument();
+    expect(
+      screen.queryByRole("region", { name: "Selected Shift details" }),
+    ).not.toBeInTheDocument();
+  });
+
   it("Unassign from the detail strip shows the Shift and current Cleaner, and dismissing leaves state unchanged", async () => {
     const user = userEvent.setup();
     const storage = createMemoryStorage();

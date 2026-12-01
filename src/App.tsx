@@ -68,6 +68,17 @@ function Dashboard({ storage }: AppProps) {
     setAssignShiftId(null);
   }
 
+  // The timeline selection only lives while its Shift stays assigned, so a
+  // Shift unassigned by Mark Absent is not re-selected once it is reassigned.
+  if (
+    selectedShiftId !== null &&
+    !state.shifts.some(
+      (shift) => shift.id === selectedShiftId && shift.status === "assigned",
+    )
+  ) {
+    setSelectedShiftId(null);
+  }
+
   // 1-step downstream impact per candidate, recomputed only when the schedule
   // or the inspected Shift changes.
   const candidateImpacts = useMemo(
@@ -125,13 +136,6 @@ function Dashboard({ storage }: AppProps) {
         actions.resetDemo();
         setSelectedShiftId(null);
         break;
-    }
-    if (
-      result.ok &&
-      (pending.kind === "unassignShift" || pending.kind === "cancelShift") &&
-      pending.shiftId === selectedShiftId
-    ) {
-      setSelectedShiftId(null);
     }
     setActionFailed(!result.ok);
     setPending(null);
