@@ -516,8 +516,7 @@ describe("<App /> Mark Absent / Mark Active", () => {
     ).toBeInTheDocument();
     expect(katriina.getByText("Tapiola")).toBeInTheDocument();
     expect(katriina.getByRole("button", { name: "Cancel" })).toBeEnabled();
-    // Assign opens the Assignment Drawer, which ships in a later ticket.
-    expect(katriina.getByRole("button", { name: "Assign" })).toBeDisabled();
+    expect(katriina.getByRole("button", { name: "Assign" })).toBeEnabled();
 
     const persisted = readPersisted(storage);
     expect(persisted.cleaners.find((c) => c.id === "cleaner-1")?.status).toBe(
@@ -935,5 +934,399 @@ describe("<App /> workflow copy", () => {
 
     await user.click(getQueue().getByRole("tab", { name: /Cancelled Shifts/ }));
     expect(container.textContent).not.toMatch(banned);
+  });
+});
+
+function getDrawer(customerName: string) {
+  return screen.getByRole("dialog", { name: `Assign Shift ${customerName}` });
+}
+
+async function openDrawer(
+  user: ReturnType<typeof userEvent.setup>,
+  shiftLabel: string,
+) {
+  await user.click(
+    within(screen.getByRole("listitem", { name: shiftLabel })).getByRole(
+      "button",
+      { name: "Assign" },
+    ),
+  );
+}
+
+function getCandidateRows(drawer: HTMLElement) {
+  return within(
+    within(drawer).getByRole("list", { name: "Available Cleaners" }),
+  ).getAllByRole("listitem");
+}
+
+async function expandUnavailable(
+  user: ReturnType<typeof userEvent.setup>,
+  drawer: HTMLElement,
+  count: number,
+) {
+  const toggle = within(drawer).getByRole("button", {
+    name: `Unavailable (${count})`,
+  });
+  expect(toggle).toHaveAttribute("aria-expanded", "false");
+  expect(
+    within(drawer).queryByRole("list", { name: "Unavailable Cleaners" }),
+  ).toBeNull();
+  await user.click(toggle);
+  expect(toggle).toHaveAttribute("aria-expanded", "true");
+  const list = within(drawer).getByRole("list", { name: "Unavailable Cleaners" });
+  return within(list)
+    .getAllByRole("listitem")
+    .map((item) => [
+      item.getAttribute("aria-label"),
+      item.lastElementChild?.textContent,
+    ]);
+}
+
+function cleanerIdByName(state: DashboardState, name: string): string {
+  const cleaner = state.cleaners.find((c) => c.name === name);
+  if (!cleaner) {
+    throw new Error(`No Cleaner named ${name}`);
+  }
+  return cleaner.id;
+}
+
+describe("<App /> Assignment Drawer", () => {
+  it("opens from Assign with a Shift summary, highlights the active card, and closes via the close button and Escape", async () => {
+    const user = userEvent.setup();
+    renderApp();
+    await markAbsent(user, "Aino Korhonen");
+
+    await openDrawer(user, "08:00–09:30, Sari Koskinen");
+    const drawer = getDrawer("Sari Koskinen");
+    expect(drawer).toHaveAttribute("aria-modal", "true");
+    expect(
+      within(drawer).getByRole("heading", { level: 2, name: "Sari Koskinen" }),
+    ).toBeInTheDocument();
+    expect(drawer).toHaveTextContent("Pitäjänmäki");
+    expect(drawer).toHaveTextContent("08:00–09:30");
+    expect(drawer).toHaveTextContent("1.5h");
+    expect(
+      screen.getByRole("listitem", { name: "08:00–09:30, Sari Koskinen" }),
+    ).toHaveAttribute("aria-current", "true");
+    expect(
+      within(drawer).getByRole("button", { name: "Close Assignment Drawer" }),
+    ).toHaveFocus();
+
+    await user.click(
+      within(drawer).getByRole("button", { name: "Close Assignment Drawer" }),
+    );
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("listitem", { name: "08:00–09:30, Sari Koskinen" }),
+    ).not.toHaveAttribute("aria-current");
+
+    await openDrawer(user, "12:30–14:00, Tiina Hämäläinen");
+    expect(getDrawer("Tiina Hämäläinen")).toBeInTheDocument();
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(getUnassignedCards()).toHaveLength(4);
+  });
+
+  it("Familiar Cleaner outranking: Sari Koskinen ranks Sofia Mäkinen #1 with exact visits, travel, and projected hours", async () => {
+    const user = userEvent.setup();
+    renderApp();
+    await markAbsent(user, "Aino Korhonen");
+    await openDrawer(user, "08:00–09:30, Sari Koskinen");
+    const drawer = getDrawer("Sari Koskinen");
+
+    expect(
+      within(drawer).getByRole("heading", { name: "Available Cleaners (3)" }),
+    ).toBeInTheDocument();
+    const rows = getCandidateRows(drawer);
+    expect(rows.map((row) => row.getAttribute("aria-label"))).toEqual([
+      "#1 Sofia Mäkinen",
+      "#2 Helmi Laine",
+      "#3 Mikko Virtanen",
+    ]);
+
+    const [sofia, helmi, mikko] = rows;
+    expect(
+      within(sofia).getByRole("heading", { name: "Sofia Mäkinen" }),
+    ).toBeInTheDocument();
+    expect(sofia).toHaveTextContent("Home Area: Tapiola");
+    expect(sofia).toHaveTextContent("4 past visits");
+    expect(sofia).toHaveTextContent("Travel time: 20 min");
+    expect(sofia).toHaveTextContent("Today: 3.5h → 5h / 8h");
+    expect(sofia).toHaveTextContent("Week: 38.5h → 40h / 40h");
+    expect(sofia).not.toHaveTextContent("Overtime");
+
+    expect(helmi).toHaveTextContent("Home Area: Pitäjänmäki");
+    expect(helmi).toHaveTextContent("1 past visit");
+    expect(helmi).toHaveTextContent("Travel time: 10 min");
+    expect(helmi).toHaveTextContent("Today: 2.5h → 4h / 5h");
+    expect(helmi).toHaveTextContent("Week: 14.5h → 16h / 20h");
+
+    expect(mikko).toHaveTextContent("Home Area: Leppävaara");
+    expect(mikko).toHaveTextContent("0 past visits");
+    expect(mikko).toHaveTextContent("Travel time: 15 min");
+    expect(mikko).toHaveTextContent("Today: 5h → 6.5h / 8h");
+    expect(mikko).toHaveTextContent("Week: 31h → 32.5h / 40h");
+
+    expect(await expandUnavailable(user, drawer, 2)).toEqual([
+      ["Aino Korhonen", "Absent"],
+      ["Eero Nieminen", "Not enough travel buffer"],
+    ]);
+  });
+
+  it("assigns a non-Overtime candidate in 1 click, auto-closes the drawer, updates hours, and persists", async () => {
+    const user = userEvent.setup();
+    const storage = createMemoryStorage();
+    renderApp(storage);
+    await markAbsent(user, "Aino Korhonen");
+    await openDrawer(user, "08:00–09:30, Sari Koskinen");
+
+    await user.click(
+      within(getDrawer("Sari Koskinen")).getByRole("button", {
+        name: "Assign Sofia Mäkinen",
+      }),
+    );
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(getUnassignedCards()).toHaveLength(3);
+    expect(
+      within(screen.getByRole("list", { name: "Unassigned Shifts" })).queryByRole(
+        "listitem",
+        { name: "08:00–09:30, Sari Koskinen" },
+      ),
+    ).toBeNull();
+    expect(getStatusPills().getByText("3 Unassigned Shifts")).toBeInTheDocument();
+    expect(getStatusPills().getByText("7 Assigned Shifts")).toBeInTheDocument();
+
+    const sofia = getCleanerRow("Sofia Mäkinen");
+    expect(
+      sofia.getByRole("listitem", { name: "08:00–09:30, Sari Koskinen" }),
+    ).toBeInTheDocument();
+    expect(sofia.getByRole("group", { name: "Daily hours" })).toHaveTextContent(
+      "5h / 8h",
+    );
+    expect(sofia.getByRole("group", { name: "Weekly hours" })).toHaveTextContent(
+      "40h / 40h",
+    );
+
+    const persisted = readPersisted(storage);
+    const shift = persisted.shifts.find((s) => s.id === "shift-1");
+    expect(shift?.status).toBe("assigned");
+    expect(shift?.cleanerId).toBe(cleanerIdByName(persisted, "Sofia Mäkinen"));
+  });
+
+  it("zero available replacements: Pekka Heikkinen lists exact Unavailable reasons and prompts Cancel Shift", async () => {
+    const user = userEvent.setup();
+    const storage = createMemoryStorage();
+    renderApp(storage);
+    await markAbsent(user, "Aino Korhonen");
+    await openDrawer(user, "10:00–12:00, Pekka Heikkinen");
+    const drawer = getDrawer("Pekka Heikkinen");
+
+    expect(
+      within(drawer).getByRole("heading", { name: "Available Cleaners (0)" }),
+    ).toBeInTheDocument();
+    expect(
+      within(drawer).getByRole("heading", { name: "No available Cleaners" }),
+    ).toBeInTheDocument();
+    expect(
+      within(drawer).queryByRole("list", { name: "Available Cleaners" }),
+    ).toBeNull();
+
+    expect(await expandUnavailable(user, drawer, 5)).toEqual([
+      ["Aino Korhonen", "Absent"],
+      ["Mikko Virtanen", "Time overlap"],
+      ["Sofia Mäkinen", "Time overlap"],
+      ["Eero Nieminen", "Time overlap"],
+      ["Helmi Laine", "Not enough travel buffer"],
+    ]);
+
+    // Keeping the Shift returns to the open drawer with state unchanged.
+    const before = storage.store.get(STORAGE_KEY);
+    await user.click(within(drawer).getByRole("button", { name: "Cancel Shift" }));
+    let confirm = screen.getByRole("dialog", { name: "Cancel Shift" });
+    expect(confirm).toHaveTextContent("Pekka Heikkinen");
+    expect(confirm).toHaveTextContent("Cancelling a Shift is permanent until Reset Demo.");
+    await user.click(within(confirm).getByRole("button", { name: "Keep Shift" }));
+    expect(screen.queryByRole("dialog", { name: "Cancel Shift" })).toBeNull();
+    expect(getDrawer("Pekka Heikkinen")).toBeInTheDocument();
+    expect(storage.store.get(STORAGE_KEY)).toBe(before);
+
+    await user.click(
+      within(getDrawer("Pekka Heikkinen")).getByRole("button", {
+        name: "Cancel Shift",
+      }),
+    );
+    confirm = screen.getByRole("dialog", { name: "Cancel Shift" });
+    await user.click(within(confirm).getByRole("button", { name: "Cancel Shift" }));
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(getStatusPills().getByText("3 Unassigned Shifts")).toBeInTheDocument();
+    expect(getStatusPills().getByText("1 Cancelled Shift")).toBeInTheDocument();
+    expect(
+      readPersisted(storage).shifts.find((s) => s.id === "shift-2")?.status,
+    ).toBe("cancelled");
+  });
+
+  it("new-Customer ranking: Tiina Hämäläinen ranks by travel time when no Cleaner has past Customer Visits", async () => {
+    const user = userEvent.setup();
+    renderApp();
+    await markAbsent(user, "Aino Korhonen");
+    await openDrawer(user, "12:30–14:00, Tiina Hämäläinen");
+    const drawer = getDrawer("Tiina Hämäläinen");
+
+    const rows = getCandidateRows(drawer);
+    expect(rows.map((row) => row.getAttribute("aria-label"))).toEqual([
+      "#1 Mikko Virtanen",
+      "#2 Eero Nieminen",
+    ]);
+    expect(rows[0]).toHaveTextContent("0 past visits");
+    expect(rows[0]).toHaveTextContent("Travel time: 15 min");
+    expect(rows[0]).toHaveTextContent("Today: 5h → 6.5h / 8h");
+    expect(rows[0]).toHaveTextContent("Week: 31h → 32.5h / 40h");
+    expect(rows[1]).toHaveTextContent("0 past visits");
+    expect(rows[1]).toHaveTextContent("Travel time: 20 min");
+    expect(rows[1]).toHaveTextContent("Today: 2.5h → 4h / 5h");
+    expect(rows[1]).toHaveTextContent("Week: 17.5h → 19h / 20h");
+    expect(drawer).not.toHaveTextContent("Overtime");
+
+    expect(await expandUnavailable(user, drawer, 3)).toEqual([
+      ["Aino Korhonen", "Absent"],
+      ["Sofia Mäkinen", "Time overlap"],
+      ["Helmi Laine", "Time overlap"],
+    ]);
+  });
+
+  it("Overtime: Katriina Salonen lists Overtime candidates with badges and consent notes, and requires a consent confirmation", async () => {
+    const user = userEvent.setup();
+    const storage = createMemoryStorage();
+    renderApp(storage);
+    await markAbsent(user, "Aino Korhonen");
+    await openDrawer(user, "15:00–18:00, Katriina Salonen");
+    let drawer = getDrawer("Katriina Salonen");
+
+    const rows = getCandidateRows(drawer);
+    expect(rows.map((row) => row.getAttribute("aria-label"))).toEqual([
+      "#1 Sofia Mäkinen",
+      "#2 Helmi Laine",
+      "#3 Eero Nieminen",
+    ]);
+    const [sofia, helmi, eero] = rows;
+    expect(within(sofia).getByText("Weekly Overtime")).toBeInTheDocument();
+    expect(sofia).toHaveTextContent("3 past visits");
+    expect(sofia).toHaveTextContent("Today: 3.5h → 6.5h / 8h");
+    expect(sofia).toHaveTextContent("Week: 38.5h → 41.5h / 40h");
+    expect(within(helmi).getByText("Daily Overtime")).toBeInTheDocument();
+    expect(helmi).toHaveTextContent("Today: 2.5h → 5.5h / 5h");
+    expect(helmi).toHaveTextContent("Week: 14.5h → 17.5h / 20h");
+    expect(within(eero).getByText("Daily & Weekly Overtime")).toBeInTheDocument();
+    expect(eero).toHaveTextContent("Travel time: 30 min");
+    expect(eero).toHaveTextContent("Today: 2.5h → 5.5h / 5h");
+    expect(eero).toHaveTextContent("Week: 17.5h → 20.5h / 20h");
+    for (const row of rows) {
+      expect(within(row).getByText("Cleaner consent required")).toBeInTheDocument();
+    }
+
+    expect(await expandUnavailable(user, drawer, 2)).toEqual([
+      ["Aino Korhonen", "Absent"],
+      ["Mikko Virtanen", "Time overlap"],
+    ]);
+
+    // Dismissing the Overtime confirmation keeps the drawer and state unchanged.
+    const before = storage.store.get(STORAGE_KEY);
+    await user.click(
+      within(drawer).getByRole("button", { name: "Assign Helmi Laine" }),
+    );
+    let confirm = screen.getByRole("dialog", {
+      name: "Confirm Overtime Assignment",
+    });
+    expect(confirm).toHaveTextContent(
+      "Assigning Helmi Laine to this Shift triggers Daily Overtime.",
+    );
+    expect(confirm).toHaveTextContent("Katriina Salonen");
+    expect(confirm).toHaveTextContent(/Projected daily hours\s*5\.5h \/ 5h cap/);
+    expect(confirm).toHaveTextContent(/Projected weekly hours\s*17\.5h \/ 20h cap/);
+    expect(confirm).toHaveTextContent(
+      "Cleaner consent is required before confirming Overtime.",
+    );
+    await user.click(within(confirm).getByRole("button", { name: "Cancel" }));
+    expect(
+      screen.queryByRole("dialog", { name: "Confirm Overtime Assignment" }),
+    ).toBeNull();
+    drawer = getDrawer("Katriina Salonen");
+    expect(storage.store.get(STORAGE_KEY)).toBe(before);
+
+    // Escape on the stacked confirmation closes only the confirmation.
+    await user.click(
+      within(drawer).getByRole("button", { name: "Assign Eero Nieminen" }),
+    );
+    confirm = screen.getByRole("dialog", { name: "Confirm Overtime Assignment" });
+    expect(confirm).toHaveTextContent("Daily & Weekly Overtime");
+    expect(confirm).toHaveTextContent(/Projected weekly hours\s*20\.5h \/ 20h cap/);
+    await user.keyboard("{Escape}");
+    expect(
+      screen.queryByRole("dialog", { name: "Confirm Overtime Assignment" }),
+    ).toBeNull();
+    expect(getDrawer("Katriina Salonen")).toBeInTheDocument();
+
+    // Confirming commits the Overtime assignment and closes the drawer.
+    await user.click(
+      within(getDrawer("Katriina Salonen")).getByRole("button", {
+        name: "Assign Sofia Mäkinen",
+      }),
+    );
+    confirm = screen.getByRole("dialog", { name: "Confirm Overtime Assignment" });
+    expect(confirm).toHaveTextContent("Weekly Overtime");
+    expect(confirm).toHaveTextContent(/Projected daily hours\s*6\.5h \/ 8h cap/);
+    expect(confirm).toHaveTextContent(/Projected weekly hours\s*41\.5h \/ 40h cap/);
+    await user.click(
+      within(confirm).getByRole("button", { name: "Confirm Overtime" }),
+    );
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(getUnassignedCards()).toHaveLength(3);
+    const sofiaRow = getCleanerRow("Sofia Mäkinen");
+    expect(
+      sofiaRow.getByRole("listitem", { name: "15:00–18:00, Katriina Salonen" }),
+    ).toBeInTheDocument();
+    expect(sofiaRow.getByRole("group", { name: "Weekly hours" })).toHaveTextContent(
+      "41.5h / 40h",
+    );
+    const persisted = readPersisted(storage);
+    expect(persisted.shifts.find((s) => s.id === "shift-4")?.cleanerId).toBe(
+      cleanerIdByName(persisted, "Sofia Mäkinen"),
+    );
+  });
+
+  it("never uses non-glossary vocabulary in the drawer or the Overtime confirmation", async () => {
+    const user = userEvent.setup();
+    renderApp();
+    const banned =
+      /\b(employee|worker|staff|client|household|job|appointment|booking|zone|district)s?\b/i;
+    const collect = () =>
+      `${document.body.textContent ?? ""} ${Array.from(
+        document.body.querySelectorAll("[aria-label],[title]"),
+      )
+        .map((el) => `${el.getAttribute("aria-label") ?? ""} ${el.getAttribute("title") ?? ""}`)
+        .join(" ")}`;
+
+    await markAbsent(user, "Aino Korhonen");
+    for (const [label, customer, unavailable] of [
+      ["08:00–09:30, Sari Koskinen", "Sari Koskinen", 2],
+      ["10:00–12:00, Pekka Heikkinen", "Pekka Heikkinen", 5],
+      ["15:00–18:00, Katriina Salonen", "Katriina Salonen", 2],
+    ] as const) {
+      await openDrawer(user, label);
+      await expandUnavailable(user, getDrawer(customer), unavailable);
+      expect(collect()).not.toMatch(banned);
+      await user.keyboard("{Escape}");
+    }
+
+    await openDrawer(user, "15:00–18:00, Katriina Salonen");
+    await user.click(
+      within(getDrawer("Katriina Salonen")).getByRole("button", {
+        name: "Assign Eero Nieminen",
+      }),
+    );
+    expect(collect()).not.toMatch(banned);
   });
 });

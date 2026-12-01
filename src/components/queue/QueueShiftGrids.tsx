@@ -22,12 +22,15 @@ function useShiftDisplay(shift: Shift) {
 
 interface UnassignedShiftCardProps {
   shift: Shift;
+  /** True while this Shift is open in the Assignment Drawer. */
+  isActive?: boolean;
   onAssign?: (shift: Shift) => void;
   onRequestCancel: (shift: Shift) => void;
 }
 
 function UnassignedShiftCard({
   shift,
+  isActive = false,
   onAssign,
   onRequestCancel,
 }: UnassignedShiftCardProps) {
@@ -37,7 +40,12 @@ function UnassignedShiftCard({
   return (
     <li
       aria-label={view.label}
-      className="flex flex-col justify-between gap-2 rounded-lg border-[1.5px] border-l-4 border-slate-300 border-l-amber-400 bg-white p-2.5 shadow-xs transition-colors hover:border-slate-400 hover:border-l-amber-400"
+      aria-current={isActive ? "true" : undefined}
+      className={`flex flex-col justify-between gap-2 rounded-lg border-[1.5px] border-l-4 border-l-amber-400 bg-white p-2.5 shadow-xs transition-colors hover:border-l-amber-400 ${
+        isActive
+          ? "border-teal-600 ring-2 ring-teal-500/20"
+          : "border-slate-300 hover:border-slate-400"
+      }`}
     >
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
@@ -74,7 +82,6 @@ function UnassignedShiftCard({
         >
           {t.queue.cancel}
         </button>
-        {/* Assign opens the Assignment Drawer (wired by the drawer ticket). */}
         <button
           type="button"
           disabled={!onAssign}
@@ -90,6 +97,8 @@ function UnassignedShiftCard({
 
 interface UnassignedShiftGridProps {
   shifts: readonly Shift[];
+  /** Id of the Shift currently open in the Assignment Drawer, highlighted. */
+  activeShiftId?: string | null;
   /** Opens the Assignment Drawer; the Assign button is disabled until provided. */
   onAssign?: (shift: Shift) => void;
   onRequestCancel: (shift: Shift) => void;
@@ -98,6 +107,7 @@ interface UnassignedShiftGridProps {
 /** Compact responsive grid (up to 4 columns) of Unassigned Shift cards. */
 export function UnassignedShiftGrid({
   shifts,
+  activeShiftId = null,
   onAssign,
   onRequestCancel,
 }: UnassignedShiftGridProps) {
@@ -108,6 +118,7 @@ export function UnassignedShiftGrid({
         <UnassignedShiftCard
           key={shift.id}
           shift={shift}
+          isActive={shift.id === activeShiftId}
           onAssign={onAssign}
           onRequestCancel={onRequestCancel}
         />
