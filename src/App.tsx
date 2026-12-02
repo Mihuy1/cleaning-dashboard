@@ -154,7 +154,7 @@ function Dashboard({ storage }: AppProps) {
     <div className="min-h-screen bg-slate-50 text-slate-900">
       <main
         inert={pending !== null || newShiftOpen || drawerShift !== null}
-        className="mx-auto max-w-[1560px] space-y-3 px-4 py-4 sm:px-6 lg:px-8"
+        className="mx-auto max-w-390 space-y-3 px-4 py-4 sm:px-6 lg:px-8"
       >
         {actionFailed && (
           <div

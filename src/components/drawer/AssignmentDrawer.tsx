@@ -76,7 +76,7 @@ export function AssignmentDrawer({
           <div className="min-w-0">
             <p
               id={eyebrowId}
-              className="m-0 text-[11px] font-semibold tracking-wide text-teal-700 uppercase"
+              className="m-0 text-2xs font-semibold tracking-wide text-teal-700 uppercase"
             >
               {t.drawer.eyebrow}
             </p>
@@ -101,7 +101,7 @@ export function AssignmentDrawer({
               </div>
               <div>
                 <dt className="sr-only">{t.drawer.duration}</dt>
-                <dd className="m-0 tabular-nums rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium text-slate-700">
+                <dd className="m-0 tabular-nums rounded bg-slate-100 px-1.5 py-0.5 text-2xs font-medium text-slate-700">
                   {f.hours(getShiftDurationHours(shift))}
                 </dd>
               </div>
@@ -125,7 +125,7 @@ export function AssignmentDrawer({
               <h3 className="m-0 text-xs font-semibold tracking-wide text-slate-500 uppercase">
                 {t.drawer.availableHeading(available.length)}
               </h3>
-              <span className="text-[11px] text-slate-400">
+              <span className="text-2xs text-slate-400">
                 {t.drawer.rankingHint}
               </span>
             </div>

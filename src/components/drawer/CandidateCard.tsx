@@ -68,7 +68,7 @@ export function CandidateCard({
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="tabular-nums inline-flex h-5 items-center rounded bg-slate-900 px-1.5 text-[11px] font-semibold text-white">
+            <span className="tabular-nums inline-flex h-5 items-center rounded bg-slate-900 px-1.5 text-2xs font-semibold text-white">
               {rankLabel}
             </span>
             <h4 className="m-0 text-sm font-semibold text-slate-900">
@@ -88,7 +88,7 @@ export function CandidateCard({
                   ? t.drawer.familiarCleaner(candidate.previousVisitsCount)
                   : t.drawer.newCustomer
               }
-              className={`tabular-nums inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] ${
+              className={`tabular-nums inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-2xs ${
                 isFamiliar
                   ? "border-emerald-200 bg-emerald-50 font-semibold text-emerald-800"
                   : "border-slate-200 bg-slate-100 font-medium text-slate-600"
@@ -102,7 +102,7 @@ export function CandidateCard({
               )}
               {t.drawer.pastVisits(candidate.previousVisitsCount)}
             </span>
-            <span className="tabular-nums inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-medium text-slate-600">
+            <span className="tabular-nums inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2 py-0.5 text-2xs font-medium text-slate-600">
               <Clock aria-hidden="true" className="h-3 w-3 text-slate-400" />
               <span className="sr-only">{t.drawer.travel}: </span>
               {t.drawer.travelMinutes(candidate.travelMinutes)}
@@ -145,7 +145,7 @@ export function CandidateCard({
             <AlertTriangle aria-hidden="true" className="h-3.5 w-3.5 text-amber-700" />
             {t.drawer.overtime[candidate.overtimeReason]}
           </span>
-          <span className="text-[11px] font-medium text-amber-800">
+          <span className="text-2xs font-medium text-amber-800">
             {t.drawer.consentRequired}
           </span>
         </div>

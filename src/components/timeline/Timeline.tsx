@@ -48,13 +48,13 @@ export function Timeline({
       className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs"
     >
       <div className="lg:overflow-x-auto">
-        <div className="lg:min-w-[960px]">
+        <div className="lg:min-w-240">
           <div className="hidden border-b border-slate-200 bg-slate-50/80 lg:grid lg:grid-cols-[252px_1fr]">
             <div className="sticky left-0 z-10 flex items-center justify-between border-r border-slate-200 bg-slate-50 px-3 py-1.5">
-              <h2 className="text-[11px] font-semibold tracking-wide text-slate-500 uppercase">
+              <h2 className="text-2xs font-semibold tracking-wide text-slate-500 uppercase">
                 {t.timeline.cleanersHeading(state.cleaners.length)}
               </h2>
-              <span className="tabular-nums text-[11px] font-medium text-slate-400">
+              <span className="tabular-nums text-2xs font-medium text-slate-400">
                 {f.hourLabel(axis.startHour)}–{f.hourLabel(axis.endHour)}
               </span>
             </div>
@@ -88,8 +88,8 @@ export function Timeline({
                       onRequestStatusChange={onRequestStatusChange}
                     />
                   </div>
-                  <div className="overflow-x-auto lg:overflow-visible">
-                    <div className="min-w-[680px] lg:min-w-0">
+                  <div className="flex flex-col overflow-x-auto lg:overflow-visible">
+                    <div className="flex min-w-170 flex-1 flex-col lg:min-w-0">
                       <HourLabels
                         axis={axis}
                         className="h-7 border-b border-slate-100 bg-slate-50/70 lg:hidden"

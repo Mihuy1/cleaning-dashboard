@@ -159,7 +159,7 @@ export function CandidateImpactStrip({ cleanerName, impact }: CandidateImpactStr
           aria-expanded={expanded}
           aria-controls={detailsId}
           onClick={() => setExpanded((value) => !value)}
-          className={`inline-flex shrink-0 items-center gap-0.5 rounded px-1.5 py-0.5 text-[11px] font-semibold transition-colors ${styles.toggle}`}
+          className={`inline-flex shrink-0 items-center gap-0.5 rounded px-1.5 py-0.5 text-2xs font-semibold transition-colors ${styles.toggle}`}
         >
           {expanded ? t.impact.hide : t.impact.details}
           {expanded ? (
@@ -182,7 +182,7 @@ export function CandidateImpactStrip({ cleanerName, impact }: CandidateImpactStr
             return (
               <li
                 key={item.shift.id}
-                className="rounded-md bg-white/80 px-2.5 py-1.5 text-[11px] text-slate-700"
+                className="rounded-md bg-white/80 px-2.5 py-1.5 text-2xs text-slate-700"
               >
                 <p className="m-0 flex items-center gap-1.5">
                   <span

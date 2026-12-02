@@ -29,7 +29,7 @@ export function HourLabels({ axis, label, className = "" }: HourLabelsProps) {
         >
           <span aria-hidden="true" className="h-2 self-end border-l border-slate-300" />
           <span
-            className={`tabular-nums text-[11px] font-medium text-slate-500 ${
+            className={`tabular-nums text-2xs font-medium text-slate-500 ${
               index === 0
                 ? "translate-x-1.5"
                 : index === lastIndex
