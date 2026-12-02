@@ -2,43 +2,43 @@
 
 ## 1. Problem & Goal
 
-- **User**: Cleaning company shift supervisor
-- **Problem**: When a cleaner calls in sick, manually figuring out if there's another cleaner available while avoiding schedule overlap or overtime is slow and the shift supervisor can make mistakes easily if there's no easy system for managing the shifts.
-- **Goal**: Let a supervisor mark a cleaner absent, see all available replacement candidates ranked by best fit, and reassign or cancel the affected shifts.
+- **User**: Cleaning company Supervisor
+- **Problem**: When a cleaner calls in sick, manually figuring out if there's another cleaner available while avoiding schedule overlap or overtime is slow and the Supervisor can make mistakes easily if there's no easy system for managing the shifts.
+- **Goal**: Let a Supervisor mark a Cleaner Absent, see all Available Candidates in Ranking order, and reassign or cancel the affected shifts.
 
 ## 2. Assumptions
 
-- Cleaner shifts are assigned by the supervisor, not self-picked by the cleaners.
+- Cleaner shifts are assigned by the Supervisor, not self-picked by the cleaners.
 - Team consists of both full-time and part-time cleaners with daily and weekly hourly caps.
 - All data is fictional, stored locally in the browser, with a quick one-click reset button.
 - Demo covers only a single day.
 
 ## 3. Core Workflow
 
-1. Supervisor opens the daily schedule view, which displays each cleaner's:
+1. Supervisor opens the Timeline, which displays each cleaner's:
 
-- Status (`active` or `absent`) and home postal area.
-- Assigned shifts for the day (time window and postal area)
+- Status (`active` or `absent`) and Home Area.
+- Assigned shifts for the day (time window and Area)
 - Worked hours (today's total and weekly total up to today)
 
 2. Supervisor clicks **"Mark Absent"** on a cleaner who called in sick.
 3. That cleaner's status changes to `absent`, and all of their shifts for the day move to a separate **"Unassigned Shifts"** list.
-4. Supervisor clicks **"Assign"** on an unassigned shift to open a ranked list of currently available cleaners.
-5. Supervisor selects a replacement; the shift moves to that cleaner's schedule, and their daily and weekly hour totals update immediately.
+4. Supervisor clicks **"Assign"** on an unassigned shift to open the Assignment Drawer with the Available Candidates in Ranking order.
+5. Supervisor selects a Candidate; the shift moves to that cleaner's schedule, and their daily and weekly hour totals update immediately.
 
 ## 4. Exception Handling
 
 1. **Overtime Warning (daily or weekly)**:
 
-- If a cleaner is available, but assigning them a shift pushes them over their daily (`maxDailyHours`) or weekly (`maxWeeklyHours`) limit, they remain selectable at the bottom of the ranked list, with a visual **Overtime** warning badge (noting that employee consent is required).
+- If a cleaner is available, but assigning them a shift pushes them over their daily (`maxDailyHours`) or weekly (`maxWeeklyHours`) cap, they remain selectable at the bottom of the ranked list, with a visual **Overtime** warning badge (noting that Cleaner consent is required).
 
-2. **No replacement available**:
+2. **No Available Candidate**:
 
-- If all currently active cleaners are unavailable, an empty-state message is shown prompting the supervisor to cancel the shift.
+- If all currently active cleaners are unavailable, an empty-state message is shown prompting the Supervisor to cancel the shift.
 
 3. **Shift cancellation**:
 
-- Any shift (assigned or unassigned) can be cancelled at any time—for example, when no replacement is available, overtime is declined, or the customer cancels. Cancelling moves the shift to `cancelled` (`cleanerId: null`) and immediately updates the cleaner's daily/weekly hour totals if it was previously assigned. `cancelled` is a terminal state (reverted only via **Reset Demo**).
+- Any shift (assigned or unassigned) can be cancelled at any time—for example, when no Candidate is Available, overtime is declined, or the customer cancels. Cancelling moves the shift to `cancelled` (`cleanerId: null`) and immediately updates the cleaner's daily/weekly hour totals if it was previously assigned. `cancelled` is a terminal state (reverted only via **Reset Demo**).
 
 4. **Marking a cleaner active again**:
 
@@ -46,7 +46,7 @@
 
 5. **Creating & unassigning shifts**:
 
-- The supervisor can create a new shift for any existing `Customer` by providing `customerId`, `startTime`, and `endTime` (`startTime < endTime` within `00:00`–`23:59`). New shifts start as `status: "unassigned"` (`cleanerId: null`) and enter the normal assignment workflow.
+- The Supervisor can create a new shift for any existing `Customer` by providing `customerId`, `startTime`, and `endTime` (`startTime < endTime` within `00:00`–`23:59`). New shifts start as `status: "unassigned"` (`cleanerId: null`) and enter the normal assignment workflow.
 - An `assigned` shift can also be manually unassigned (`unassignShift`) to move it back to `unassigned` (`cleanerId: null`) for rebalancing without marking the cleaner absent.
 
 ## 5. Business Logic
@@ -151,12 +151,12 @@ The fictional seed dataset includes **5 cleaners** (mix of full-time `8h/40h` an
 
 - A shift where a **more familiar cleaner** (higher `previousVisitsCount`) outranks a closer or less-familiar candidate.
 - A shift where an available candidate triggers an **Overtime** warning (`daily`, `weekly`, or `both`).
-- A shift with **zero available replacements** (due to overlap or travel buffer), prompting cancellation.
+- A shift with **zero Available Candidates** (due to overlap or travel buffer), prompting cancellation.
 - A **new-customer** shift (`0` past visits), ranked purely by travel time and lowest daily hours.
 
 ## 8. Out Of Scope
 
 - **Backend, database, and authentication:** All state is stored locally in `localStorage` with no login.
-- **Cleaner-facing view:** No cleaner-facing view, only shift supervisor.
+- **Cleaner-facing view:** No cleaner-facing view, only the Supervisor.
 - **Live notifications:** No real SMS, email, or push notifications to cleaners or customers.
 - **Multi-day schedule:** Only one day is shown to keep the demo simple. Easy enough to expand to show a full week.
