@@ -210,7 +210,7 @@ export function NewShiftModal({ onSubmit, onCancel }: NewShiftModalProps) {
           </div>
 
           {showHint && (
-            <p id={hintId} className="-mt-2 text-[11px] text-slate-500">
+            <p id={hintId} className="-mt-2 text-2xs text-slate-500">
               {t.newShift.timeHint(DEFAULT_START_TIME, f.time(DEFAULT_START_TIME))}
             </p>
           )}

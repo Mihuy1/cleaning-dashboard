@@ -40,7 +40,7 @@ function SegmentButton({
       onClick={onClick}
       title={title}
       lang={lang}
-      className={`tabular-nums rounded-md px-2 py-1 text-[11px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-teal-600 ${
+      className={`tabular-nums rounded-md px-2 py-1 text-2xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-teal-600 ${
         pressed
           ? "bg-white text-slate-900 shadow-xs ring-1 ring-slate-200"
           : "text-slate-500 hover:text-slate-800"

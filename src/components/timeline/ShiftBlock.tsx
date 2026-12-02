@@ -23,7 +23,7 @@ interface ShiftBlockProps extends ShiftBlockActions {
 }
 
 const QUICK_ACTION =
-  "inline-flex items-center gap-0.5 rounded border bg-white/95 px-1.5 py-0.5 text-[10px] font-medium shadow-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-teal-600";
+  "inline-flex items-center gap-0.5 rounded border bg-white/95 px-1.5 py-0.5 text-3xs font-medium shadow-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-teal-600";
 
 /**
  * Assigned Shift card positioned proportionally on a Cleaner's track.
@@ -54,7 +54,7 @@ export function ShiftBlock({
     <>
       <span className="flex items-center justify-between gap-1 leading-tight">
         <span
-          className={`tabular-nums truncate text-[11px] font-semibold ${
+          className={`tabular-nums truncate text-2xs font-semibold ${
             isSelected ? "text-teal-700" : "text-slate-700"
           }`}
         >
@@ -66,7 +66,7 @@ export function ShiftBlock({
               role="img"
               aria-label={t.timeline.familiarCleaner(familiarVisits)}
               title={t.timeline.familiarCleaner(familiarVisits)}
-              className="tabular-nums inline-flex items-center gap-0.5 rounded border border-slate-200 bg-slate-50 px-1 text-[10px] font-semibold text-slate-700"
+              className="tabular-nums inline-flex items-center gap-0.5 rounded border border-slate-200 bg-slate-50 px-1 text-3xs font-semibold text-slate-700"
             >
               <Star
                 aria-hidden="true"
@@ -75,7 +75,7 @@ export function ShiftBlock({
               <span aria-hidden="true">{familiarVisits}</span>
             </span>
           )}
-          <span className="tabular-nums text-[10px] font-medium text-slate-500">
+          <span className="tabular-nums text-3xs font-medium text-slate-500">
             {f.hours(getShiftDurationHours(shift))}
           </span>
         </span>
@@ -85,7 +85,7 @@ export function ShiftBlock({
         <span className="block truncate text-xs leading-tight font-semibold text-slate-900">
           {customerName}
         </span>
-        <span className="block truncate text-[11px] leading-tight text-slate-500">
+        <span className="block truncate text-2xs leading-tight text-slate-500">
           {customer?.area ?? t.timeline.unknownArea}
         </span>
       </span>

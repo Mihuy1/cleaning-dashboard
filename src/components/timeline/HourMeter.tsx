@@ -26,7 +26,7 @@ export function HourMeter({
 
   return (
     <div role="group" aria-label={label}>
-      <div className="flex items-center justify-between text-[10px] leading-none">
+      <div className="flex items-center justify-between text-3xs leading-none">
         <span className="text-slate-500">{caption}</span>
         <span
           className={`tabular-nums font-medium ${

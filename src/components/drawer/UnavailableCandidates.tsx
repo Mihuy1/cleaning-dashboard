@@ -50,7 +50,7 @@ export function UnavailableCandidates({
                 <p className="m-0 truncate font-medium text-slate-700">
                   {candidate.cleaner.name}
                 </p>
-                <p className="m-0 mt-0.5 flex items-center gap-1 text-[11px] text-slate-400">
+                <p className="m-0 mt-0.5 flex items-center gap-1 text-2xs text-slate-400">
                   <MapPin aria-hidden="true" className="h-3 w-3" />
                   <span className="sr-only">{t.drawer.homeArea}: </span>
                   {candidate.cleaner.homeArea}
@@ -58,7 +58,7 @@ export function UnavailableCandidates({
               </div>
               {candidate.unavailableReason && (
                 <span
-                  className={`shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${
+                  className={`shrink-0 rounded-full border px-2.5 py-0.5 text-2xs font-medium ${
                     candidate.unavailableReason === "absent"
                       ? "border-rose-200 bg-rose-50 text-rose-700"
                       : "border-slate-200 bg-white text-slate-600"

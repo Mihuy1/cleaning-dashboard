@@ -33,7 +33,7 @@ export function SelectedShiftStrip({
       className="flex flex-wrap items-center justify-between gap-3 border-t border-teal-200 bg-teal-50/40 px-4 py-2.5"
     >
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs">
-        <span className="inline-flex items-center rounded-full bg-teal-600 px-2.5 py-0.5 text-[11px] font-semibold text-white">
+        <span className="inline-flex items-center rounded-full bg-teal-600 px-2.5 py-0.5 text-2xs font-semibold text-white">
           {t.timeline.selectedShift}
         </span>
         <span className="tabular-nums font-semibold text-slate-900">
@@ -54,7 +54,7 @@ export function SelectedShiftStrip({
           </span>
         )}
         {familiarVisits > 0 && (
-          <span className="tabular-nums inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-800">
+          <span className="tabular-nums inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-2xs font-medium text-emerald-800">
             <Star aria-hidden="true" className="h-3 w-3 fill-emerald-600 text-emerald-600" />
             {t.timeline.familiarCleanerShort(familiarVisits)}
           </span>

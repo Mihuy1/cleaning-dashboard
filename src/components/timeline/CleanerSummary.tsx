@@ -33,14 +33,14 @@ export function CleanerSummary({
       <div className="flex items-center justify-between gap-1.5">
         <h3
           id={headingId}
-          className={`truncate text-[13px] leading-tight font-semibold ${
+          className={`truncate text-[0.8125rem] leading-tight font-semibold ${
             isAbsent ? "text-slate-500" : "text-slate-900"
           }`}
         >
           {cleaner.name}
         </h3>
         <span
-          className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-1.5 py-0 text-[10px] leading-4 font-medium ${
+          className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-1.5 py-0 text-3xs leading-4 font-medium ${
             isAbsent
               ? "border-rose-200 bg-rose-50 text-rose-700"
               : "border-emerald-200 bg-emerald-50 text-emerald-700"
@@ -74,7 +74,7 @@ export function CleanerSummary({
       </div>
 
       <div className="flex items-center justify-between gap-2">
-        <p className="inline-flex min-w-0 items-center gap-1 truncate text-[11px] text-slate-500">
+        <p className="inline-flex min-w-0 items-center gap-1 truncate text-2xs text-slate-500">
           <MapPin aria-hidden="true" className="h-3 w-3 shrink-0 text-slate-400" />
           <span className="sr-only">{t.timeline.homeArea}: </span>
           <span className="truncate">{cleaner.homeArea}</span>
@@ -83,7 +83,7 @@ export function CleanerSummary({
         <button
           type="button"
           onClick={() => onRequestStatusChange(cleaner)}
-          className={`inline-flex shrink-0 items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium transition-colors ${
+          className={`inline-flex shrink-0 items-center gap-1 rounded-md border px-2 py-0.5 text-2xs font-medium transition-colors ${
             isAbsent
               ? "border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
               : "border-slate-200 bg-white text-slate-600 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700"

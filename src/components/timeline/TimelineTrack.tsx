@@ -25,7 +25,7 @@ export function TimelineTrack({
 
   return (
     <div
-      className={`relative min-h-[80px] w-full ${
+      className={`relative min-h-20 w-full ${
         isAbsent ? "bg-rose-50/30 opacity-80" : "bg-white"
       }`}
     >
@@ -57,7 +57,7 @@ export function TimelineTrack({
       )}
 
       {shifts.length === 0 && (
-        <div className="flex h-full min-h-[80px] items-center justify-center px-4">
+        <div className="flex h-full min-h-20 items-center justify-center px-4">
           {isAbsent ? (
             <span className="inline-flex items-center gap-1.5 rounded-full border border-rose-200/80 bg-rose-50/80 px-2.5 py-0.5 text-xs font-medium text-rose-700">
               <UserX aria-hidden="true" className="h-3.5 w-3.5" />
