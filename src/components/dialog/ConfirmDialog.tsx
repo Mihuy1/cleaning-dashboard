@@ -99,7 +99,7 @@ export function ConfirmDialog({
               </h2>
               <div
                 id={descriptionId}
-                className="mt-2 space-y-2 text-sm leading-relaxed text-slate-600"
+                className="mt-2 flex flex-col gap-3 text-sm leading-relaxed text-slate-600"
               >
                 {description}
               </div>
