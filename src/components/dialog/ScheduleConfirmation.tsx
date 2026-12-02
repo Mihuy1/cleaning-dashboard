@@ -1,6 +1,6 @@
-import type { DashboardState, Shift } from "../../data";
+import { evaluateCandidate, type DashboardState, type Shift } from "../../data";
 import { findCustomer, getAssignedShiftsForCleaner } from "../../app/selectors";
-import { formatTimeRange } from "../../lib/format";
+import { formatHours, formatTimeRange } from "../../lib/format";
 import { useMessages } from "../../i18n/useMessages";
 import { ConfirmDialog } from "./ConfirmDialog";
 
@@ -14,6 +14,7 @@ export type PendingConfirmation =
   | { kind: "markActive"; cleanerId: string }
   | { kind: "unassignShift"; shiftId: string }
   | { kind: "cancelShift"; shiftId: string }
+  | { kind: "overtimeAssign"; shiftId: string; cleanerId: string }
   | { kind: "resetDemo" };
 
 interface ScheduleConfirmationProps {
@@ -138,6 +139,66 @@ export function ScheduleConfirmation({
               <ShiftSummary shift={shift} state={state} />
               <p className="m-0 font-medium text-rose-700">
                 {t.dialog.cancelShift.body}
+              </p>
+            </>
+          }
+        />
+      );
+    }
+
+    case "overtimeAssign": {
+      const shift = state.shifts.find((s) => s.id === pending.shiftId);
+      const cleaner = state.cleaners.find((c) => c.id === pending.cleanerId);
+      if (!shift || !cleaner) {
+        return null;
+      }
+      const evaluation = evaluateCandidate(cleaner, shift, state.shifts);
+      const overtimeLabel = evaluation.overtimeReason
+        ? t.drawer.overtime[evaluation.overtimeReason]
+        : t.timeline.overCap;
+      const projections: [string, number, number][] = [
+        [
+          t.dialog.overtimeAssign.projectedDaily,
+          evaluation.projectedDailyHours,
+          cleaner.maxDailyHours,
+        ],
+        [
+          t.dialog.overtimeAssign.projectedWeekly,
+          evaluation.projectedWeeklyHours,
+          cleaner.maxWeeklyHours,
+        ],
+      ];
+      return (
+        <ConfirmDialog
+          {...common}
+          tone="warning"
+          title={t.dialog.overtimeAssign.title}
+          confirmLabel={t.dialog.overtimeAssign.confirm}
+          description={
+            <>
+              <p className="m-0">
+                {t.dialog.overtimeAssign.body(cleaner.name, overtimeLabel)}
+              </p>
+              <ShiftSummary shift={shift} state={state} />
+              <dl className="m-0 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 rounded-lg border border-amber-200 bg-amber-50/70 p-3 text-xs">
+                {projections.map(([label, projected, cap]) => (
+                  <div key={label} className="contents">
+                    <dt className="text-slate-600">{label}</dt>
+                    <dd
+                      className={`m-0 tabular-nums font-semibold ${
+                        projected > cap ? "text-amber-700" : "text-slate-900"
+                      }`}
+                    >
+                      {t.dialog.overtimeAssign.versusCap(
+                        formatHours(projected),
+                        formatHours(cap),
+                      )}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="m-0 font-medium text-amber-900">
+                {t.dialog.overtimeAssign.consent}
               </p>
             </>
           }

@@ -7,6 +7,7 @@ import {
   ScheduleConfirmation,
   type PendingConfirmation,
 } from "./components/dialog/ScheduleConfirmation";
+import { AssignmentDrawer } from "./components/drawer/AssignmentDrawer";
 import { DashboardHeader } from "./components/header/DashboardHeader";
 import {
   CancelledShiftGrid,
@@ -14,7 +15,12 @@ import {
 } from "./components/queue/QueueShiftGrids";
 import { ShiftQueue, type QueueTab } from "./components/queue/ShiftQueue";
 import { Timeline } from "./components/timeline/Timeline";
-import type { CreateShiftInput, Shift, StorageLike } from "./data";
+import type {
+  CandidateEvaluation,
+  CreateShiftInput,
+  Shift,
+  StorageLike,
+} from "./data";
 import { useMessages } from "./i18n/useMessages";
 
 export interface AppProps {
@@ -31,11 +37,34 @@ export function App({ storage }: AppProps) {
   const [pending, setPending] = useState<PendingConfirmation | null>(null);
   const [newShiftOpen, setNewShiftOpen] = useState(false);
   const [actionFailed, setActionFailed] = useState(false);
+  const [assignShiftId, setAssignShiftId] = useState<string | null>(null);
   const queueRef = useRef<HTMLElement>(null);
 
   const counts = getScheduleCounts(state);
   const unassignedShifts = getShiftsByStatus(state, "unassigned");
   const cancelledShifts = getShiftsByStatus(state, "cancelled");
+
+  // The Assignment Drawer only stays open while its Shift is unassigned.
+  const drawerShift =
+    unassignedShifts.find((shift) => shift.id === assignShiftId) ?? null;
+  if (assignShiftId !== null && drawerShift === null) {
+    setAssignShiftId(null);
+  }
+
+  const assignCandidate = (candidate: CandidateEvaluation) => {
+    if (!drawerShift) {
+      return;
+    }
+    if (candidate.isOvertime) {
+      setPending({
+        kind: "overtimeAssign",
+        shiftId: drawerShift.id,
+        cleanerId: candidate.cleaner.id,
+      });
+      return;
+    }
+    setActionFailed(!actions.assignShift(drawerShift.id, candidate.cleaner.id).ok);
+  };
 
   const requestUnassign = (shift: Shift) =>
     setPending({ kind: "unassignShift", shiftId: shift.id });
@@ -65,6 +94,9 @@ export function App({ storage }: AppProps) {
       case "cancelShift":
         result = actions.cancelShift(pending.shiftId);
         break;
+      case "overtimeAssign":
+        result = actions.assignShift(pending.shiftId, pending.cleanerId);
+        break;
       case "resetDemo":
         actions.resetDemo();
         setSelectedShiftId(null);
@@ -93,7 +125,7 @@ export function App({ storage }: AppProps) {
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
       <main
-        inert={pending !== null || newShiftOpen}
+        inert={pending !== null || newShiftOpen || drawerShift !== null}
         className="mx-auto max-w-[1560px] space-y-3 px-4 py-4 sm:px-6 lg:px-8"
       >
         {actionFailed && (
@@ -131,9 +163,10 @@ export function App({ storage }: AppProps) {
           cancelledShifts={cancelledShifts}
           renderTabContent={(tab) =>
             tab === "unassigned" ? (
-              // `onAssign` is wired to the Assignment Drawer by its own ticket.
               <UnassignedShiftGrid
                 shifts={unassignedShifts}
+                activeShiftId={drawerShift?.id ?? null}
+                onAssign={(shift) => setAssignShiftId(shift.id)}
                 onRequestCancel={requestCancel}
               />
             ) : (
@@ -160,6 +193,18 @@ export function App({ storage }: AppProps) {
         <NewShiftModal
           onSubmit={submitNewShift}
           onCancel={() => setNewShiftOpen(false)}
+        />
+      )}
+
+      {drawerShift && (
+        <AssignmentDrawer
+          key={drawerShift.id}
+          shift={drawerShift}
+          state={state}
+          inert={pending !== null}
+          onClose={() => setAssignShiftId(null)}
+          onAssign={assignCandidate}
+          onRequestCancel={requestCancel}
         />
       )}
 

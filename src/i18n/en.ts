@@ -1,4 +1,4 @@
-import type { CleanerStatus } from "../data";
+import type { CleanerStatus, OvertimeReason, UnavailableReason } from "../data";
 
 function plural(count: number, one: string, many: string): string {
   return count === 1 ? one : many;
@@ -104,6 +104,47 @@ export const en = {
     familiarCleanerShort: (visits: number) =>
       `Familiar Cleaner (${visits} past ${plural(visits, "Customer Visit", "Customer Visits")})`,
   },
+  drawer: {
+    eyebrow: "Assign Shift",
+    close: "Close Assignment Drawer",
+    shiftSummary: "Shift details",
+    time: "Time",
+    duration: "Duration",
+    area: "Area",
+    availableHeading: (count: number) => `Available Cleaners (${count})`,
+    availableList: "Available Cleaners",
+    rankingHint: "Ranked by Familiar Cleaner & fit",
+    rank: (rank: number) => `#${rank}`,
+    homeArea: "Home Area",
+    pastVisits: (count: number) =>
+      `${count} past ${plural(count, "visit", "visits")}`,
+    familiarCleaner: (count: number) =>
+      `Familiar Cleaner: ${count} past ${plural(count, "Customer Visit", "Customer Visits")}`,
+    newCustomer: "No past Customer Visits with this Customer",
+    travel: "Travel time",
+    travelMinutes: (minutes: number) => `${minutes} min`,
+    today: "Today",
+    week: "Week",
+    overtime: {
+      daily: "Daily Overtime",
+      weekly: "Weekly Overtime",
+      both: "Daily & Weekly Overtime",
+    } satisfies Record<OvertimeReason, string>,
+    consentRequired: "Cleaner consent required",
+    assign: "Assign",
+    assignCleaner: (cleanerName: string) => `Assign ${cleanerName}`,
+    noneAvailableTitle: "No available Cleaners",
+    noneAvailableBody:
+      "No active Cleaner can take this Shift without a time overlap or travel buffer conflict. Cancel the Shift, or check the reasons under Unavailable.",
+    cancelShift: "Cancel Shift",
+    unavailableToggle: (count: number) => `Unavailable (${count})`,
+    unavailableList: "Unavailable Cleaners",
+    unavailableReason: {
+      absent: "Absent",
+      overlap: "Time overlap",
+      travel_buffer: "Not enough travel buffer",
+    } satisfies Record<UnavailableReason, string>,
+  },
   dialog: {
     close: "Close dialog",
     dismiss: "Cancel",
@@ -134,6 +175,16 @@ export const en = {
       body: "Cancelling a Shift is permanent until Reset Demo.",
       confirm: "Cancel Shift",
       dismiss: "Keep Shift",
+    },
+    overtimeAssign: {
+      title: "Confirm Overtime Assignment",
+      body: (cleanerName: string, overtimeLabel: string) =>
+        `Assigning ${cleanerName} to this Shift triggers ${overtimeLabel}.`,
+      projectedDaily: "Projected daily hours",
+      projectedWeekly: "Projected weekly hours",
+      versusCap: (projected: string, cap: string) => `${projected} / ${cap} cap`,
+      consent: "Cleaner consent is required before confirming Overtime.",
+      confirm: "Confirm Overtime",
     },
     resetDemo: {
       title: "Reset Demo",

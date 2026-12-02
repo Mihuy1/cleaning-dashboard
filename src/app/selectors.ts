@@ -1,6 +1,9 @@
 import {
   CUSTOMERS,
+  evaluateAllCandidates,
+  getRankedAvailableCandidates,
   parseTimeToMinutes,
+  type CandidateEvaluation,
   type Customer,
   type DashboardState,
   type Shift,
@@ -83,4 +86,24 @@ export function getFamiliarVisitsCount(
   }
   return customer.previousVisits.filter((visit) => visit.cleanerId === cleanerId)
     .length;
+}
+
+export interface AssignmentCandidates {
+  /** Available Cleaners in the domain's exact ranking order. */
+  available: CandidateEvaluation[];
+  /** Every ineligible Cleaner with its structured `unavailableReason`. */
+  unavailable: CandidateEvaluation[];
+}
+
+/** Ranked available and ineligible Cleaners for an Unassigned Shift. */
+export function getAssignmentCandidates(
+  state: DashboardState,
+  shift: Shift,
+): AssignmentCandidates {
+  return {
+    available: getRankedAvailableCandidates(shift, state.cleaners, state.shifts),
+    unavailable: evaluateAllCandidates(shift, state.cleaners, state.shifts).filter(
+      (candidate) => !candidate.isAvailable,
+    ),
+  };
 }
