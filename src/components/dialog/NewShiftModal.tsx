@@ -1,11 +1,4 @@
-import {
-  useEffect,
-  useId,
-  useRef,
-  useState,
-  type FormEvent,
-  type KeyboardEvent,
-} from "react";
+import { useId, useRef, useState, type FormEvent } from "react";
 import { Plus, X } from "lucide-react";
 import {
   CUSTOMERS,
@@ -14,6 +7,7 @@ import {
   type CreateShiftInput,
 } from "../../data";
 import { useLocale } from "../../i18n/useMessages";
+import { useModalDialog } from "./useModalDialog";
 
 export interface NewShiftModalProps {
   /** Called with validated input; the caller creates the Shift and closes the modal. */
@@ -26,21 +20,23 @@ type TimeError = "startInvalid" | "endInvalid" | "endNotAfterStart";
 const DEFAULT_START_TIME = "13:00";
 const DEFAULT_END_TIME = "15:00";
 
-const FOCUSABLE =
-  'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
-
 const FIELD_CLASS =
   "mt-1.5 w-full rounded-lg border bg-white px-3 py-2 text-sm text-slate-900 focus:outline-2 focus:outline-offset-0 focus:outline-teal-600";
 
-/** Validates a Shift's time window: strict `HH:MM` and `startTime < endTime`. */
+/**
+ * Validates a Shift's time window (surrounding whitespace ignored): strict
+ * `HH:MM` and `startTime < endTime`.
+ */
 function validateTimes(startTime: string, endTime: string): TimeError | null {
-  if (!isValidTimeString(startTime)) {
+  const start = startTime.trim();
+  const end = endTime.trim();
+  if (!isValidTimeString(start)) {
     return "startInvalid";
   }
-  if (!isValidTimeString(endTime)) {
+  if (!isValidTimeString(end)) {
     return "endInvalid";
   }
-  if (parseTimeToMinutes(startTime) >= parseTimeToMinutes(endTime)) {
+  if (parseTimeToMinutes(start) >= parseTimeToMinutes(end)) {
     return "endNotAfterStart";
   }
   return null;
@@ -48,9 +44,9 @@ function validateTimes(startTime: string, endTime: string): TimeError | null {
 
 /**
  * Compact modal for creating an Unassigned Shift for an existing Customer.
- * Follows the same accessibility conventions as `ConfirmDialog`: labelled
- * `role="dialog"`, Escape / backdrop / Cancel dismiss without side effects,
- * Tab trapped inside, and focus returned to the trigger on close.
+ * Shares `useModalDialog` with `ConfirmDialog`: labelled `role="dialog"`,
+ * Escape / backdrop / Cancel dismiss without side effects, Tab trapped
+ * inside, and focus returned to the trigger on close.
  */
 export function NewShiftModal({ onSubmit, onCancel }: NewShiftModalProps) {
   const { messages: t, format: f, clockFormat } = useLocale();
@@ -58,56 +54,16 @@ export function NewShiftModal({ onSubmit, onCancel }: NewShiftModalProps) {
   const hintId = useId();
   const descriptionId = useId();
   const errorId = useId();
-  const panelRef = useRef<HTMLDivElement>(null);
   const customerRef = useRef<HTMLSelectElement>(null);
-  const backdropPressed = useRef(false);
+  const { panelRef, panelProps, backdropProps } = useModalDialog<HTMLDivElement>({
+    onDismiss: onCancel,
+    initialFocusRef: customerRef,
+  });
 
   const [customerId, setCustomerId] = useState<string>(CUSTOMERS[0]?.id ?? "");
   const [startTime, setStartTime] = useState(DEFAULT_START_TIME);
   const [endTime, setEndTime] = useState(DEFAULT_END_TIME);
   const [error, setError] = useState<TimeError | null>(null);
-
-  // Captured during the first render, before the page behind the modal is
-  // made inert (which can blur the trigger).
-  const [trigger] = useState(() =>
-    document.activeElement instanceof HTMLElement ? document.activeElement : null,
-  );
-
-  useEffect(() => {
-    customerRef.current?.focus();
-    return () => {
-      if (trigger?.isConnected) {
-        trigger.focus();
-      }
-    };
-  }, [trigger]);
-
-  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key === "Escape") {
-      event.stopPropagation();
-      onCancel();
-      return;
-    }
-    if (event.key !== "Tab" || !panelRef.current) {
-      return;
-    }
-    const focusable = Array.from(
-      panelRef.current.querySelectorAll<HTMLElement>(FOCUSABLE),
-    );
-    if (focusable.length === 0) {
-      return;
-    }
-    const first = focusable[0];
-    const last = focusable[focusable.length - 1];
-    const active = document.activeElement;
-    if (event.shiftKey && (active === first || active === panelRef.current)) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && active === last) {
-      event.preventDefault();
-      first.focus();
-    }
-  };
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -149,28 +105,15 @@ export function NewShiftModal({ onSubmit, onCancel }: NewShiftModalProps) {
     <div
       data-testid="new-shift-backdrop"
       className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4"
-      onMouseDown={(event) => {
-        backdropPressed.current = event.target === event.currentTarget;
-      }}
-      onClick={(event) => {
-        // Only a press that started and ended on the backdrop dismisses, so a
-        // text-selection drag released outside the panel does not. Dismissing
-        // on click (not mousedown) also lets focus return to the trigger
-        // after the browser's own mousedown focus change.
-        if (backdropPressed.current && event.target === event.currentTarget) {
-          onCancel();
-        }
-        backdropPressed.current = false;
-      }}
+      {...backdropProps}
     >
       <div
         ref={panelRef}
+        {...panelProps}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={descriptionId}
-        tabIndex={-1}
-        onKeyDown={handleKeyDown}
         className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-5 shadow-xl focus:outline-none"
       >
         <div className="flex items-start justify-between gap-3">

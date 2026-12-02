@@ -80,7 +80,7 @@ export const en = {
     cancelledTab: (count: number) => `Cancelled Shifts (${count})`,
     allCovered: "All Shifts covered",
     unassignedHint:
-      "Select Assign to rank available Cleaners by Familiar Cleaner history and travel buffer.",
+      "Select Assign to rank available Cleaners by Overtime, Familiar Cleaner, and travel time.",
     noCancelled: "No Cancelled Shifts · Terminal until Reset Demo",
     cancelledHint: "Terminal until Reset Demo",
     unassignedList: "Unassigned Shifts",

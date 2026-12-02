@@ -1,11 +1,4 @@
-import {
-  useEffect,
-  useId,
-  useRef,
-  useState,
-  type KeyboardEvent,
-  type ReactNode,
-} from "react";
+import { useId, useRef, type ReactNode } from "react";
 import { AlertTriangle, Ban, Clock, MapPin, X } from "lucide-react";
 import {
   getCleanerWeeklyHours,
@@ -16,14 +9,12 @@ import {
 } from "../../data";
 import { findCustomer, getAssignmentCandidates } from "../../app/selectors";
 import { useFormat, useMessages } from "../../i18n/useMessages";
+import { useModalDialog } from "../dialog/useModalDialog";
 import { CandidateCard } from "./CandidateCard";
 import { UnavailableCandidates } from "./UnavailableCandidates";
 
-const FOCUSABLE =
-  'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
-
 export interface AssignmentDrawerProps {
-  /** The Unassigned Shift being staffed. */
+  /** The Unassigned Shift to assign a Cleaner to. */
   shift: Shift;
   state: DashboardState;
   /** True while a confirmation dialog is stacked on top of the drawer. */
@@ -57,71 +48,28 @@ export function AssignmentDrawer({
   const f = useFormat();
   const eyebrowId = useId();
   const titleId = useId();
-  const panelRef = useRef<HTMLElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
-
-  // Captured during the first render, before the page behind is made inert.
-  const [trigger] = useState(() =>
-    document.activeElement instanceof HTMLElement ? document.activeElement : null,
-  );
-
-  useEffect(() => {
-    closeRef.current?.focus();
-    return () => {
-      if (trigger?.isConnected) {
-        trigger.focus();
-      }
-    };
-  }, [trigger]);
+  const { panelRef, panelProps, backdropProps } = useModalDialog<HTMLElement>({
+    onDismiss: onClose,
+    initialFocusRef: closeRef,
+  });
 
   const customer = findCustomer(shift.customerId);
   const { available, unavailable } = getAssignmentCandidates(state, shift);
-
-  const handleKeyDown = (event: KeyboardEvent<HTMLElement>) => {
-    if (event.key === "Escape") {
-      event.stopPropagation();
-      onClose();
-      return;
-    }
-    if (event.key !== "Tab" || !panelRef.current) {
-      return;
-    }
-    const focusable = Array.from(
-      panelRef.current.querySelectorAll<HTMLElement>(FOCUSABLE),
-    );
-    if (focusable.length === 0) {
-      return;
-    }
-    const first = focusable[0];
-    const last = focusable[focusable.length - 1];
-    const active = document.activeElement;
-    if (event.shiftKey && (active === first || active === panelRef.current)) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && active === last) {
-      event.preventDefault();
-      first.focus();
-    }
-  };
 
   return (
     <div
       inert={inert}
       data-testid="assignment-drawer-backdrop"
       className="fixed inset-0 z-40 flex justify-end bg-slate-950/20"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) {
-          onClose();
-        }
-      }}
+      {...backdropProps}
     >
       <aside
         ref={panelRef}
+        {...panelProps}
         role="dialog"
         aria-modal="true"
         aria-labelledby={`${eyebrowId} ${titleId}`}
-        tabIndex={-1}
-        onKeyDown={handleKeyDown}
         className="flex h-full w-full max-w-lg flex-col border-l border-slate-200 bg-white shadow-2xl focus:outline-none"
       >
         <header className="flex items-start justify-between gap-3 border-b border-slate-200 px-6 py-4">

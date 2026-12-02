@@ -613,6 +613,38 @@ describe("<App /> Shift selection, Unassign, and Cancel Shift", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("drops the selection when the selected Shift leaves the timeline, so a reassigned Shift is not re-selected", async () => {
+    const user = userEvent.setup();
+    renderApp();
+
+    await user.click(getSelectButton("Aino Korhonen", "08:00–09:30, Sari Koskinen"));
+    expect(
+      screen.getByRole("region", { name: "Selected Shift details" }),
+    ).toBeInTheDocument();
+
+    await markAbsent(user, "Aino Korhonen");
+    expect(
+      screen.queryByRole("region", { name: "Selected Shift details" }),
+    ).not.toBeInTheDocument();
+
+    await openDrawer(user, "08:00–09:30, Sari Koskinen");
+    await user.click(
+      within(getDrawer("Sari Koskinen")).getByRole("button", {
+        name: "Assign Sofia Mäkinen",
+      }),
+    );
+
+    const card = within(
+      getCleanerRow("Sofia Mäkinen").getByRole("listitem", {
+        name: "08:00–09:30, Sari Koskinen",
+      }),
+    );
+    expect(card.getByRole("button", { pressed: false })).toBeInTheDocument();
+    expect(
+      screen.queryByRole("region", { name: "Selected Shift details" }),
+    ).not.toBeInTheDocument();
+  });
+
   it("Unassign from the detail strip shows the Shift and current Cleaner, and dismissing leaves state unchanged", async () => {
     const user = userEvent.setup();
     const storage = createMemoryStorage();
@@ -1026,6 +1058,18 @@ describe("<App /> Assignment Drawer", () => {
     await user.keyboard("{Escape}");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(getUnassignedCards()).toHaveLength(4);
+
+    // A click on the light backdrop beside the drawer closes it too, and
+    // focus returns to the Assign button that opened it.
+    const assign = within(
+      screen.getByRole("listitem", { name: "15:00–18:00, Katriina Salonen" }),
+    ).getByRole("button", { name: "Assign" });
+    await user.click(assign);
+    expect(getDrawer("Katriina Salonen")).toBeInTheDocument();
+    await user.click(screen.getByTestId("assignment-drawer-backdrop"));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(assign).toHaveFocus();
+    expect(getUnassignedCards()).toHaveLength(4);
   });
 
   it("Familiar Cleaner outranking: Sari Koskinen ranks Sofia Mäkinen #1 with exact visits, travel, and projected hours", async () => {
@@ -1428,6 +1472,62 @@ describe("<App /> downstream impact lookahead", () => {
           name: /Downstream impact/,
         }),
       ).toBeNull();
+    }
+  });
+
+  it("headlines the worst impact with (+N more) and lists every affected Shift when several are degraded", async () => {
+    const user = userEvent.setup();
+    const seed = createInitialState();
+    const unassigned = (id: string, customerId: string, startTime: string, endTime: string) => ({
+      id,
+      customerId,
+      startTime,
+      endTime,
+      cleanerId: null,
+      status: "unassigned" as const,
+    });
+    renderApp(
+      createMemoryStorage({
+        // Only Helmi Laine is active, so each Shift has exactly one candidate.
+        cleaners: seed.cleaners.map((cleaner) =>
+          cleaner.name === "Helmi Laine" ? cleaner : { ...cleaner, status: "absent" },
+        ),
+        shifts: [
+          unassigned("shift-a", "customer-5", "08:00", "09:00"),
+          unassigned("shift-b", "customer-8", "08:30", "09:30"),
+          unassigned("shift-c", "customer-4", "08:15", "08:45"),
+        ],
+      }),
+    );
+
+    await openDrawer(user, "08:00–09:00, Tiina Hämäläinen");
+    const strip = within(
+      within(getDrawer("Tiina Hämäläinen")).getByRole("group", {
+        name: "Downstream impact of assigning Helmi Laine",
+      }),
+    );
+    expect(
+      strip.getByText(
+        "Leaves 08:15–08:45 Juha Rantanen with 0 available Cleaners (+1 more)",
+      ),
+    ).toBeInTheDocument();
+    expect(strip.getByText(/^Critical/)).toBeInTheDocument();
+
+    await user.click(strip.getByRole("button", { name: "Details" }));
+    const items = within(
+      strip.getByRole("list", { name: "Affected Unassigned Shifts" }),
+    ).getAllByRole("listitem");
+    expect(items).toHaveLength(2);
+    expect(items[0]).toHaveTextContent(
+      "Critical: 08:15–08:45 · Juha Rantanen (Pasila)",
+    );
+    expect(items[1]).toHaveTextContent(
+      "Critical: 08:30–09:30 · Timo Lindholm (Pasila)",
+    );
+    for (const item of items) {
+      expect(item).toHaveTextContent(
+        "Before: 1 available Cleaner → After: 0 available Cleaners",
+      );
     }
   });
 

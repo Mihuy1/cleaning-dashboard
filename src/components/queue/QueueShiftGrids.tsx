@@ -24,7 +24,7 @@ interface UnassignedShiftCardProps {
   shift: Shift;
   /** True while this Shift is open in the Assignment Drawer. */
   isActive?: boolean;
-  onAssign?: (shift: Shift) => void;
+  onAssign: (shift: Shift) => void;
   onRequestCancel: (shift: Shift) => void;
 }
 
@@ -84,9 +84,8 @@ function UnassignedShiftCard({
         </button>
         <button
           type="button"
-          disabled={!onAssign}
-          onClick={() => onAssign?.(shift)}
-          className="rounded-md bg-teal-600 px-2.5 py-1 text-[11px] font-semibold text-white shadow-xs transition-colors enabled:hover:bg-teal-700 disabled:cursor-not-allowed disabled:opacity-60"
+          onClick={() => onAssign(shift)}
+          className="rounded-md bg-teal-600 px-2.5 py-1 text-[11px] font-semibold text-white shadow-xs transition-colors hover:bg-teal-700"
         >
           {t.queue.assign}
         </button>
@@ -99,8 +98,8 @@ interface UnassignedShiftGridProps {
   shifts: readonly Shift[];
   /** Id of the Shift currently open in the Assignment Drawer, highlighted. */
   activeShiftId?: string | null;
-  /** Opens the Assignment Drawer; the Assign button is disabled until provided. */
-  onAssign?: (shift: Shift) => void;
+  /** Opens the Assignment Drawer for the Shift. */
+  onAssign: (shift: Shift) => void;
   onRequestCancel: (shift: Shift) => void;
 }
 

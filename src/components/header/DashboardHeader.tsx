@@ -10,12 +10,12 @@ interface DashboardHeaderProps {
   counts: ScheduleCounts;
   showDemoTip: boolean;
   onDismissDemoTip: () => void;
-  /** Wired by the New Shift ticket; the button stays disabled until then. */
-  onNewShift?: () => void;
-  /** Opens the Reset Demo confirmation; disabled when omitted. */
-  onResetDemo?: () => void;
+  /** Opens the New Shift modal. */
+  onNewShift: () => void;
+  /** Opens the Reset Demo confirmation. */
+  onResetDemo: () => void;
   /** Makes the Unassigned / Cancelled KPI pills jump to that queue tab. */
-  onSelectQueueTab?: (tab: QueueTab) => void;
+  onSelectQueueTab: (tab: QueueTab) => void;
 }
 
 const PILL_BASE =
@@ -78,7 +78,7 @@ export function DashboardHeader({
               {t.header.assignedShifts(counts.assignedShifts)}
             </StatusPill>
             <StatusPill
-              onClick={onSelectQueueTab && (() => onSelectQueueTab("unassigned"))}
+              onClick={() => onSelectQueueTab("unassigned")}
               className={
                 counts.unassignedShifts > 0
                   ? "border-amber-300 bg-amber-50 text-amber-800"
@@ -88,7 +88,7 @@ export function DashboardHeader({
               {t.header.unassignedShifts(counts.unassignedShifts)}
             </StatusPill>
             <StatusPill
-              onClick={onSelectQueueTab && (() => onSelectQueueTab("cancelled"))}
+              onClick={() => onSelectQueueTab("cancelled")}
               className={
                 counts.cancelledShifts > 0
                   ? "border-rose-200 bg-rose-50 text-rose-700"
@@ -110,8 +110,7 @@ export function DashboardHeader({
             <button
               type="button"
               onClick={onNewShift}
-              disabled={!onNewShift}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-teal-600 px-3 py-1.5 text-xs font-semibold text-white shadow-xs transition-colors enabled:hover:bg-teal-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-teal-600 px-3 py-1.5 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-teal-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600"
             >
               <Plus aria-hidden="true" className="h-3.5 w-3.5" />
               {t.header.newShift}
@@ -119,8 +118,7 @@ export function DashboardHeader({
             <button
               type="button"
               onClick={onResetDemo}
-              disabled={!onResetDemo}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 transition-colors enabled:hover:border-slate-300 enabled:hover:bg-slate-50 enabled:hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
             >
               <RotateCcw aria-hidden="true" className="h-3.5 w-3.5" />
               {t.header.resetDemo}

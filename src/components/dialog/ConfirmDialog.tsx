@@ -1,13 +1,7 @@
-import {
-  useEffect,
-  useId,
-  useRef,
-  useState,
-  type KeyboardEvent,
-  type ReactNode,
-} from "react";
+import { useId, useRef, type ReactNode } from "react";
 import { AlertTriangle, Info, X } from "lucide-react";
 import { useMessages } from "../../i18n/useMessages";
+import { useModalDialog } from "./useModalDialog";
 
 export type ConfirmTone = "primary" | "warning" | "danger";
 
@@ -44,9 +38,6 @@ const TONE_STYLES: Record<
   },
 };
 
-const FOCUSABLE =
-  'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
-
 /**
  * Accessible modal confirmation guarding high-impact schedule changes.
  *
@@ -67,71 +58,27 @@ export function ConfirmDialog({
   const t = useMessages();
   const titleId = useId();
   const descriptionId = useId();
-  const panelRef = useRef<HTMLDivElement>(null);
   const dismissRef = useRef<HTMLButtonElement>(null);
   const styles = TONE_STYLES[tone];
   const Icon = tone === "primary" ? Info : AlertTriangle;
-
-  // Captured during the first render, before the page behind the dialog is
-  // made inert (which can blur the trigger).
-  const [trigger] = useState(() =>
-    document.activeElement instanceof HTMLElement ? document.activeElement : null,
-  );
-
-  useEffect(() => {
-    dismissRef.current?.focus();
-    return () => {
-      if (trigger?.isConnected) {
-        trigger.focus();
-      }
-    };
-  }, [trigger]);
-
-  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key === "Escape") {
-      event.stopPropagation();
-      onCancel();
-      return;
-    }
-    if (event.key !== "Tab" || !panelRef.current) {
-      return;
-    }
-    const focusable = Array.from(
-      panelRef.current.querySelectorAll<HTMLElement>(FOCUSABLE),
-    );
-    if (focusable.length === 0) {
-      return;
-    }
-    const first = focusable[0];
-    const last = focusable[focusable.length - 1];
-    const active = document.activeElement;
-    if (event.shiftKey && (active === first || active === panelRef.current)) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && active === last) {
-      event.preventDefault();
-      first.focus();
-    }
-  };
+  const { panelRef, panelProps, backdropProps } = useModalDialog<HTMLDivElement>({
+    onDismiss: onCancel,
+    initialFocusRef: dismissRef,
+  });
 
   return (
     <div
       data-testid="confirm-dialog-backdrop"
       className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) {
-          onCancel();
-        }
-      }}
+      {...backdropProps}
     >
       <div
         ref={panelRef}
+        {...panelProps}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={descriptionId}
-        tabIndex={-1}
-        onKeyDown={handleKeyDown}
         className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-5 shadow-xl focus:outline-none"
       >
         <div className="flex items-start justify-between gap-3">

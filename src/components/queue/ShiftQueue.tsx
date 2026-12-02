@@ -12,10 +12,10 @@ interface ShiftQueueProps {
   cancelledShifts: readonly Shift[];
   /**
    * Body rendered as the tab panel when the active tab has Shifts (the
-   * Unassigned / Cancelled card grids); when omitted the queue stays a
-   * single line.
+   * Unassigned / Cancelled card grids); otherwise the queue stays a single
+   * line.
    */
-  renderTabContent?: (tab: QueueTab) => ReactNode;
+  renderTabContent: (tab: QueueTab) => ReactNode;
   /** Lets the header KPI pills scroll the queue into view. */
   ref?: Ref<HTMLElement>;
 }
@@ -38,7 +38,7 @@ export function ShiftQueue({
   const panelId = `${idPrefix}-panel`;
   const activeCount =
     activeTab === "unassigned" ? unassignedShifts.length : cancelledShifts.length;
-  const body = activeCount > 0 ? renderTabContent?.(activeTab) : null;
+  const body = activeCount > 0 ? renderTabContent(activeTab) : null;
 
   const tabClass = (tab: QueueTab) =>
     `tabular-nums inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-semibold transition-colors ${

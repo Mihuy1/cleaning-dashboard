@@ -244,6 +244,27 @@ describe("<App /> New Shift validation", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(getStatusPills().getByText("1 Unassigned Shift")).toBeInTheDocument();
   });
+
+  it("ignores surrounding whitespace and stores the Shift times as HH:MM", async () => {
+    const user = userEvent.setup();
+    const storage = createMemoryStorage();
+    renderApp(storage);
+    const dialog = within(await openNewShift(user));
+
+    await fillTimes(user, " 09:30", "11:00 ");
+    await user.click(dialog.getByRole("button", { name: "Create Shift" }));
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    const persisted: DashboardState = JSON.parse(
+      storage.store.get(STORAGE_KEY) ?? "{}",
+    ).state;
+    expect(persisted.shifts.at(-1)).toMatchObject({
+      startTime: "09:30",
+      endTime: "11:00",
+      status: "unassigned",
+      cleanerId: null,
+    });
+  });
 });
 
 describe("<App /> New Shift cancellation", () => {
