@@ -25,6 +25,10 @@ export const en = {
     newShift: "New Shift",
     resetDemo: "Reset Demo",
   },
+  errors: {
+    actionFailed: "That change could not be applied. The schedule was left unchanged.",
+    dismiss: "Dismiss error",
+  },
   demoTip: {
     label: "Demo tip",
     text: "Demo tip: Try marking Aino Korhonen absent to see Familiar Cleaner ranking, Overtime warnings, and zero-replacement handling.",
@@ -39,7 +43,16 @@ export const en = {
     unassignedHint:
       "Select Assign to rank available Cleaners by Familiar Cleaner history and travel buffer.",
     noCancelled: "No Cancelled Shifts · Terminal until Reset Demo",
-    cancelledHint: "Cancellation is terminal until Reset Demo.",
+    cancelledHint: "Terminal until Reset Demo",
+    unassignedList: "Unassigned Shifts",
+    cancelledList: "Cancelled Shifts",
+    unassignedBadge: "Unassigned",
+    cancelledBadge: "Cancelled",
+    duration: "Duration",
+    area: "Area",
+    assign: "Assign",
+    cancel: "Cancel",
+    cancelTitle: "Cancel Shift",
   },
   timeline: {
     label: "Cleaner timeline",
@@ -65,6 +78,53 @@ export const en = {
       `Familiar Cleaner: ${visits} past ${plural(visits, "Customer Visit", "Customer Visits")}`,
     unknownCustomer: "Unknown Customer",
     unknownArea: "Unknown Area",
+    unassign: "Unassign",
+    unassignTitle: "Unassign Shift",
+    cancel: "Cancel",
+    cancelShift: "Cancel Shift",
+    selectedShift: "Selected Shift",
+    selectedShiftDetails: "Selected Shift details",
+    closeSelectedShift: "Close Shift details",
+    cleaner: "Cleaner",
+    familiarCleanerShort: (visits: number) =>
+      `Familiar Cleaner (${visits} past ${plural(visits, "Customer Visit", "Customer Visits")})`,
+  },
+  dialog: {
+    close: "Close dialog",
+    dismiss: "Cancel",
+    time: "Time",
+    customer: "Customer",
+    area: "Area",
+    currentCleaner: "Current Cleaner",
+    markAbsent: {
+      title: (cleanerName: string) => `Mark ${cleanerName} Absent`,
+      body: (cleanerName: string, shiftCount: number) =>
+        `Marking ${cleanerName} Absent moves ${shiftCount} assigned ${plural(shiftCount, "Shift", "Shifts")} to Unassigned Shifts for reassignment.`,
+      confirm: "Mark Absent",
+    },
+    markActive: {
+      title: (cleanerName: string) => `Mark ${cleanerName} Active`,
+      body: (cleanerName: string) =>
+        `${cleanerName} returns to Active status and becomes available for new assignments.`,
+      note: "Previously unassigned Shifts stay in Unassigned Shifts; they are not reassigned automatically.",
+      confirm: "Mark Active",
+    },
+    unassignShift: {
+      title: "Unassign Shift",
+      body: "Move this Shift back to Unassigned Shifts? The Cleaner's hours are recalculated.",
+      confirm: "Unassign Shift",
+    },
+    cancelShift: {
+      title: "Cancel Shift",
+      body: "Cancelling a Shift is permanent until Reset Demo.",
+      confirm: "Cancel Shift",
+      dismiss: "Keep Shift",
+    },
+    resetDemo: {
+      title: "Reset Demo",
+      body: "Restore all Cleaners and Shifts to the initial demo dataset? Every change made since the last reset is cleared.",
+      confirm: "Reset Demo",
+    },
   },
 };
 

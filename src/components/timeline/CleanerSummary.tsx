@@ -12,7 +12,7 @@ interface CleanerSummaryProps {
   cleaner: Cleaner;
   shifts: readonly Shift[];
   headingId: string;
-  /** Wired by the absence workflow; the button stays disabled until then. */
+  /** Opens the Mark Absent / Mark Active confirmation; disabled when omitted. */
   onRequestStatusChange?: (cleaner: Cleaner) => void;
 }
 

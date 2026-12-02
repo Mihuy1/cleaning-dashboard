@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useId, type ReactNode, type Ref } from "react";
 import { Ban, CheckCircle2 } from "lucide-react";
 import type { Shift } from "../../data";
 import { useMessages } from "../../i18n/useMessages";
@@ -11,11 +11,13 @@ interface ShiftQueueProps {
   unassignedShifts: readonly Shift[];
   cancelledShifts: readonly Shift[];
   /**
-   * Body rendered under the tab bar when the active tab has Shifts. The
-   * absence workflow ticket supplies the Unassigned / Cancelled card grids;
-   * when omitted the queue stays a single line.
+   * Body rendered as the tab panel when the active tab has Shifts (the
+   * Unassigned / Cancelled card grids); when omitted the queue stays a
+   * single line.
    */
   renderTabContent?: (tab: QueueTab) => ReactNode;
+  /** Lets the header KPI pills scroll the queue into view. */
+  ref?: Ref<HTMLElement>;
 }
 
 /**
@@ -28,8 +30,12 @@ export function ShiftQueue({
   unassignedShifts,
   cancelledShifts,
   renderTabContent,
+  ref,
 }: ShiftQueueProps) {
   const t = useMessages();
+  const idPrefix = useId();
+  const tabId = (tab: QueueTab) => `${idPrefix}-tab-${tab}`;
+  const panelId = `${idPrefix}-panel`;
   const activeCount =
     activeTab === "unassigned" ? unassignedShifts.length : cancelledShifts.length;
   const body = activeCount > 0 ? renderTabContent?.(activeTab) : null;
@@ -68,6 +74,7 @@ export function ShiftQueue({
 
   return (
     <section
+      ref={ref}
       aria-label={t.queue.label}
       className="rounded-xl border border-slate-200 bg-white shadow-xs"
     >
@@ -84,7 +91,9 @@ export function ShiftQueue({
           <button
             type="button"
             role="tab"
+            id={tabId("unassigned")}
             aria-selected={activeTab === "unassigned"}
+            aria-controls={body && activeTab === "unassigned" ? panelId : undefined}
             onClick={() => onTabChange("unassigned")}
             className={tabClass("unassigned")}
           >
@@ -96,7 +105,9 @@ export function ShiftQueue({
           <button
             type="button"
             role="tab"
+            id={tabId("cancelled")}
             aria-selected={activeTab === "cancelled"}
+            aria-controls={body && activeTab === "cancelled" ? panelId : undefined}
             onClick={() => onTabChange("cancelled")}
             className={tabClass("cancelled")}
           >
@@ -106,7 +117,16 @@ export function ShiftQueue({
         {summary}
       </div>
 
-      {body && <div className="p-3">{body}</div>}
+      {body && (
+        <div
+          role="tabpanel"
+          id={panelId}
+          aria-labelledby={tabId(activeTab)}
+          className="p-3"
+        >
+          {body}
+        </div>
+      )}
     </section>
   );
 }

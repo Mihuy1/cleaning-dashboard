@@ -1,25 +1,32 @@
 import { UserX } from "lucide-react";
 import type { Cleaner, Shift } from "../../data";
 import { useMessages } from "../../i18n/useMessages";
-import { ShiftBlock } from "./ShiftBlock";
+import { ShiftBlock, type ShiftBlockActions } from "./ShiftBlock";
 import { axisPercent, type TimelineAxis } from "./timelineAxis";
 
-interface TimelineTrackProps {
+interface TimelineTrackProps extends ShiftBlockActions {
   cleaner: Cleaner;
   /** The Cleaner's assigned Shifts, sorted by start time. */
   shifts: readonly Shift[];
   axis: TimelineAxis;
+  selectedShiftId?: string | null;
 }
 
 /** One Cleaner's horizontal track with hour gridlines and Shift cards. */
-export function TimelineTrack({ cleaner, shifts, axis }: TimelineTrackProps) {
+export function TimelineTrack({
+  cleaner,
+  shifts,
+  axis,
+  selectedShiftId = null,
+  ...actions
+}: TimelineTrackProps) {
   const t = useMessages();
   const isAbsent = cleaner.status === "absent";
 
   return (
     <div
       className={`relative min-h-[80px] w-full ${
-        isAbsent ? "bg-rose-50/30" : "bg-white"
+        isAbsent ? "bg-rose-50/30 opacity-80" : "bg-white"
       }`}
     >
       {axis.hours.map((hour) => (
@@ -42,6 +49,8 @@ export function TimelineTrack({ cleaner, shifts, axis }: TimelineTrackProps) {
               shift={shift}
               cleanerId={cleaner.id}
               axis={axis}
+              isSelected={shift.id === selectedShiftId}
+              {...actions}
             />
           ))}
         </ol>
