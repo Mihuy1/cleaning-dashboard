@@ -29,6 +29,21 @@ export const en = {
     actionFailed: "That change could not be applied. The schedule was left unchanged.",
     dismiss: "Dismiss error",
   },
+  newShift: {
+    title: "New Shift",
+    description: "Creates an Unassigned Shift for today.",
+    customer: "Customer",
+    customerOption: (name: string, area: string) => `${name} — ${area}`,
+    startTime: "Start time (HH:MM)",
+    endTime: "End time (HH:MM)",
+    timePlaceholder: "HH:MM",
+    submit: "Create Shift",
+    errors: {
+      startInvalid: "Enter a valid start time in 24-hour HH:MM format (00:00–23:59).",
+      endInvalid: "Enter a valid end time in 24-hour HH:MM format (00:00–23:59).",
+      endNotAfterStart: "End time must be later than start time.",
+    },
+  },
   demoTip: {
     label: "Demo tip",
     text: "Demo tip: Try marking Aino Korhonen absent to see Familiar Cleaner ranking, Overtime warnings, and zero-replacement handling.",
