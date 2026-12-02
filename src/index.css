@@ -22,4 +22,18 @@
   *::after {
     box-sizing: border-box;
   }
+
+  /* Tailwind v4's preflight resets buttons to the default cursor; restore the
+     pointer for every clickable control, and signal disabled ones. */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  select:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  select:disabled {
+    cursor: not-allowed;
+  }
 }
