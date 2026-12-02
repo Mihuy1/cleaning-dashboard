@@ -1,8 +1,7 @@
 import { Ban, MapPin, Star, UserMinus, X } from "lucide-react";
 import { getShiftDurationHours, type Cleaner, type Shift } from "../../data";
 import { findCustomer, getFamiliarVisitsCount } from "../../app/selectors";
-import { formatHours, formatTimeRange } from "../../lib/format";
-import { useMessages } from "../../i18n/useMessages";
+import { useFormat, useMessages } from "../../i18n/useMessages";
 
 interface SelectedShiftStripProps {
   shift: Shift;
@@ -21,6 +20,7 @@ export function SelectedShiftStrip({
   onClose,
 }: SelectedShiftStripProps) {
   const t = useMessages();
+  const f = useFormat();
   const customer = findCustomer(shift.customerId);
   const familiarVisits = cleaner
     ? getFamiliarVisitsCount(shift.customerId, cleaner.id)
@@ -37,8 +37,8 @@ export function SelectedShiftStrip({
           {t.timeline.selectedShift}
         </span>
         <span className="tabular-nums font-semibold text-slate-900">
-          {formatTimeRange(shift.startTime, shift.endTime)} (
-          {formatHours(getShiftDurationHours(shift))})
+          {f.timeRange(shift.startTime, shift.endTime)} (
+          {f.hours(getShiftDurationHours(shift))})
         </span>
         <span className="font-semibold text-slate-900">
           {customer?.name ?? t.timeline.unknownCustomer}

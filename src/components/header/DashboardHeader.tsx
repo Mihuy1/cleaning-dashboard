@@ -4,6 +4,7 @@ import type { ScheduleCounts } from "../../app/selectors";
 import type { QueueTab } from "../queue/ShiftQueue";
 import { useMessages } from "../../i18n/useMessages";
 import { DemoTipBanner } from "./DemoTipBanner";
+import { DisplayPreferences } from "./DisplayPreferences";
 
 interface DashboardHeaderProps {
   counts: ScheduleCounts;
@@ -99,29 +100,32 @@ export function DashboardHeader({
           </ul>
         </div>
 
-        <div
-          role="group"
-          aria-label={t.header.actionsLabel}
-          className="flex flex-wrap items-center gap-2"
-        >
-          <button
-            type="button"
-            onClick={onNewShift}
-            disabled={!onNewShift}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-teal-600 px-3 py-1.5 text-xs font-semibold text-white shadow-xs transition-colors enabled:hover:bg-teal-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 disabled:cursor-not-allowed disabled:opacity-60"
+        <div className="flex flex-wrap items-center gap-3">
+          <DisplayPreferences />
+          <div
+            role="group"
+            aria-label={t.header.actionsLabel}
+            className="flex flex-wrap items-center gap-2"
           >
-            <Plus aria-hidden="true" className="h-3.5 w-3.5" />
-            {t.header.newShift}
-          </button>
-          <button
-            type="button"
-            onClick={onResetDemo}
-            disabled={!onResetDemo}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 transition-colors enabled:hover:border-slate-300 enabled:hover:bg-slate-50 enabled:hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            <RotateCcw aria-hidden="true" className="h-3.5 w-3.5" />
-            {t.header.resetDemo}
-          </button>
+            <button
+              type="button"
+              onClick={onNewShift}
+              disabled={!onNewShift}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-teal-600 px-3 py-1.5 text-xs font-semibold text-white shadow-xs transition-colors enabled:hover:bg-teal-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              <Plus aria-hidden="true" className="h-3.5 w-3.5" />
+              {t.header.newShift}
+            </button>
+            <button
+              type="button"
+              onClick={onResetDemo}
+              disabled={!onResetDemo}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 transition-colors enabled:hover:border-slate-300 enabled:hover:bg-slate-50 enabled:hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              <RotateCcw aria-hidden="true" className="h-3.5 w-3.5" />
+              {t.header.resetDemo}
+            </button>
+          </div>
         </div>
       </div>
 

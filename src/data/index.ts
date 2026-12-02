@@ -46,6 +46,7 @@ export type { PersistedPayload, StorageLike } from "./storage";
 export {
   STORAGE_KEY,
   STORAGE_VERSION,
+  getDefaultStorage,
   loadState,
   resetState,
   saveState,

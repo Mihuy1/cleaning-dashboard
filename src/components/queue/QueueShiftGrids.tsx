@@ -1,21 +1,21 @@
 import { Ban, Clock, MapPin } from "lucide-react";
 import { getShiftDurationHours, type Shift } from "../../data";
 import { findCustomer } from "../../app/selectors";
-import { formatHours, formatTimeRange } from "../../lib/format";
-import { useMessages } from "../../i18n/useMessages";
+import { useFormat, useMessages } from "../../i18n/useMessages";
 
 const GRID = "m-0 grid list-none grid-cols-1 gap-2.5 p-0 sm:grid-cols-2 lg:grid-cols-4";
 
 function useShiftDisplay(shift: Shift) {
   const t = useMessages();
+  const f = useFormat();
   const customer = findCustomer(shift.customerId);
   const customerName = customer?.name ?? t.timeline.unknownCustomer;
-  const timeRange = formatTimeRange(shift.startTime, shift.endTime);
+  const timeRange = f.timeRange(shift.startTime, shift.endTime);
   return {
     customerName,
     area: customer?.area ?? t.timeline.unknownArea,
     timeRange,
-    duration: formatHours(getShiftDurationHours(shift)),
+    duration: f.hours(getShiftDurationHours(shift)),
     label: `${timeRange}, ${customerName}`,
   };
 }

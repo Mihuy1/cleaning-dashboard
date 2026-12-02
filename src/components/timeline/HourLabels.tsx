@@ -1,4 +1,4 @@
-import { formatHourLabel } from "../../lib/format";
+import { useFormat } from "../../i18n/useMessages";
 import { axisPercent, type TimelineAxis } from "./timelineAxis";
 
 interface HourLabelsProps {
@@ -13,6 +13,7 @@ interface HourLabelsProps {
  * viewports.
  */
 export function HourLabels({ axis, label, className = "" }: HourLabelsProps) {
+  const f = useFormat();
   const lastIndex = axis.hours.length - 1;
   return (
     <ol
@@ -36,7 +37,7 @@ export function HourLabels({ axis, label, className = "" }: HourLabelsProps) {
                   : "-translate-x-1/2"
             }`}
           >
-            {formatHourLabel(hour)}
+            {f.hourLabel(hour)}
           </span>
         </li>
       ))}

@@ -26,14 +26,26 @@ import type {
   Shift,
   StorageLike,
 } from "./data";
+import { LocaleProvider } from "./i18n/LocaleProvider";
 import { useMessages } from "./i18n/useMessages";
 
 export interface AppProps {
-  /** Storage backing persistence; defaults to `localStorage`. Injectable for tests. */
+  /**
+   * Storage backing persistence of both the schedule and the display
+   * preferences (separate keys); defaults to `localStorage`. Injectable for tests.
+   */
   storage?: StorageLike | null;
 }
 
 export function App({ storage }: AppProps) {
+  return (
+    <LocaleProvider storage={storage}>
+      <Dashboard storage={storage} />
+    </LocaleProvider>
+  );
+}
+
+function Dashboard({ storage }: AppProps) {
   const t = useMessages();
   const { state, actions } = useDashboardState(storage);
   const [showDemoTip, setShowDemoTip] = useState(true);

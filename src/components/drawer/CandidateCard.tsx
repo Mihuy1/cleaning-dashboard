@@ -1,8 +1,7 @@
 import type { ReactNode } from "react";
 import { AlertTriangle, Clock, MapPin, Star } from "lucide-react";
 import type { CandidateEvaluation } from "../../data";
-import { formatHours } from "../../lib/format";
-import { useMessages } from "../../i18n/useMessages";
+import { useFormat, useMessages } from "../../i18n/useMessages";
 
 interface HoursTransitionProps {
   label: string;
@@ -13,18 +12,19 @@ interface HoursTransitionProps {
 
 /** `Label: current → projected / cap`, with an over-cap projection in amber. */
 function HoursTransition({ label, current, projected, cap }: HoursTransitionProps) {
+  const f = useFormat();
   const overCap = projected > cap;
   return (
     <p className="m-0 tabular-nums rounded-md bg-slate-50 px-2.5 py-1.5 text-slate-600">
       <span className="text-slate-500">{label}: </span>
-      <span className="text-slate-700">{formatHours(current)}</span>
+      <span className="text-slate-700">{f.hours(current)}</span>
       <span className="text-slate-400"> → </span>
       <span
         className={`font-semibold ${overCap ? "text-amber-700" : "text-slate-800"}`}
       >
-        {formatHours(projected)}
+        {f.hours(projected)}
       </span>
-      <span className="text-slate-500"> / {formatHours(cap)}</span>
+      <span className="text-slate-500"> / {f.hours(cap)}</span>
     </p>
   );
 }
