@@ -6,6 +6,7 @@ import {
   STORAGE_KEY,
   STORAGE_VERSION,
   createInitialState,
+  unassignShift,
   type DashboardState,
   type StorageLike,
 } from "../data";
@@ -1053,7 +1054,11 @@ describe("<App /> Assignment Drawer", () => {
     expect(sofia).toHaveTextContent("Travel time: 20 min");
     expect(sofia).toHaveTextContent("Today: 3.5h → 5h / 8h");
     expect(sofia).toHaveTextContent("Week: 38.5h → 40h / 40h");
-    expect(sofia).not.toHaveTextContent("Overtime");
+    // Sofia herself stays within her caps here; her row's only Overtime
+    // mention is the downstream impact strip for another Shift.
+    expect(sofia).not.toHaveTextContent("Daily Overtime");
+    expect(sofia).not.toHaveTextContent("Weekly Overtime");
+    expect(sofia).not.toHaveTextContent("Cleaner consent required");
 
     expect(helmi).toHaveTextContent("Home Area: Pitäjänmäki");
     expect(helmi).toHaveTextContent("1 past visit");
@@ -1328,5 +1333,114 @@ describe("<App /> Assignment Drawer", () => {
       }),
     );
     expect(collect()).not.toMatch(banned);
+  });
+});
+
+describe("<App /> downstream impact lookahead", () => {
+  function getCandidateRow(drawer: HTMLElement, name: string) {
+    return within(
+      within(drawer).getByRole("listitem", { name }),
+    );
+  }
+
+  it("Sari Koskinen: Sofia Mäkinen warns about +1.5h more Overtime on Katriina Salonen, expandable to Before → After; Helmi Laine stays quiet", async () => {
+    const user = userEvent.setup();
+    renderApp();
+    await markAbsent(user, "Aino Korhonen");
+    await openDrawer(user, "08:00–09:30, Sari Koskinen");
+    const drawer = getDrawer("Sari Koskinen");
+
+    const sofia = getCandidateRow(drawer, "#1 Sofia Mäkinen");
+    const strip = within(
+      sofia.getByRole("group", {
+        name: "Downstream impact of assigning Sofia Mäkinen",
+      }),
+    );
+    expect(
+      strip.getByText("+1.5h more Overtime on 15:00–18:00 Katriina Salonen"),
+    ).toBeInTheDocument();
+    expect(strip.getByText(/^Warning/)).toBeInTheDocument();
+    expect(strip.queryByText(/more\)/)).not.toBeInTheDocument();
+
+    const toggle = strip.getByRole("button", { name: "Details" });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(
+      strip.queryByRole("list", { name: "Affected Unassigned Shifts" }),
+    ).not.toBeInTheDocument();
+
+    await user.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    expect(toggle).toHaveAccessibleName("Hide");
+    const items = within(
+      strip.getByRole("list", { name: "Affected Unassigned Shifts" }),
+    ).getAllByRole("listitem");
+    expect(items).toHaveLength(1);
+    expect(items[0]).toHaveTextContent("15:00–18:00 · Katriina Salonen (Tapiola)");
+    expect(items[0]).toHaveTextContent(
+      "Before: Sofia Mäkinen (+1.5h Overtime) → After: Sofia Mäkinen (+3h Overtime)",
+    );
+
+    await user.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(toggle).toHaveAccessibleName("Details");
+    expect(
+      strip.queryByRole("list", { name: "Affected Unassigned Shifts" }),
+    ).not.toBeInTheDocument();
+
+    for (const name of ["#2 Helmi Laine", "#3 Mikko Virtanen"]) {
+      const row = getCandidateRow(drawer, name);
+      expect(row.queryByRole("group", { name: /Downstream impact/ })).toBeNull();
+      expect(row.queryByRole("button", { name: "Details" })).toBeNull();
+    }
+  });
+
+  it("Katriina Salonen: Sofia Mäkinen cautions that the best Familiar Cleaner on Sari Koskinen now requires Overtime while Helmi Laine remains", async () => {
+    const user = userEvent.setup();
+    renderApp();
+    await markAbsent(user, "Aino Korhonen");
+    await openDrawer(user, "15:00–18:00, Katriina Salonen");
+    const drawer = getDrawer("Katriina Salonen");
+
+    const strip = within(
+      getCandidateRow(drawer, "#1 Sofia Mäkinen").getByRole("group", {
+        name: "Downstream impact of assigning Sofia Mäkinen",
+      }),
+    );
+    expect(
+      strip.getByText(
+        "Best Familiar Cleaner (Sofia Mäkinen) on 08:00–09:30 Sari Koskinen now requires Overtime",
+      ),
+    ).toBeInTheDocument();
+    expect(strip.getByText(/^Caution/)).toBeInTheDocument();
+
+    await user.click(strip.getByRole("button", { name: "Details" }));
+    const [item] = within(
+      strip.getByRole("list", { name: "Affected Unassigned Shifts" }),
+    ).getAllByRole("listitem");
+    expect(item).toHaveTextContent("08:00–09:30 · Sari Koskinen (Pitäjänmäki)");
+    expect(item).toHaveTextContent(
+      "Before: Sofia Mäkinen (4 past Customer Visits, no Overtime) → After: Helmi Laine (1 past Customer Visit, no Overtime)",
+    );
+
+    for (const name of ["#2 Helmi Laine", "#3 Eero Nieminen"]) {
+      expect(
+        getCandidateRow(drawer, name).queryByRole("group", {
+          name: /Downstream impact/,
+        }),
+      ).toBeNull();
+    }
+  });
+
+  it("stays quiet when the inspected Shift is the only Unassigned Shift", async () => {
+    const user = userEvent.setup();
+    renderApp(
+      createMemoryStorage(unassignShift(createInitialState(), "shift-4")),
+    );
+    await openDrawer(user, "15:00–18:00, Katriina Salonen");
+    expect(
+      within(getDrawer("Katriina Salonen")).queryByRole("group", {
+        name: /Downstream impact/,
+      }),
+    ).toBeNull();
   });
 });
