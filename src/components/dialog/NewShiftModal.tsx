@@ -55,10 +55,11 @@ export function NewShiftModal({ onSubmit, onCancel }: NewShiftModalProps) {
   const descriptionId = useId();
   const errorId = useId();
   const customerRef = useRef<HTMLSelectElement>(null);
-  const { panelRef, panelProps, backdropProps } = useModalDialog<HTMLDivElement>({
-    onDismiss: onCancel,
-    initialFocusRef: customerRef,
-  });
+  const { panelRef, panelProps, backdropProps } =
+    useModalDialog<HTMLDivElement>({
+      onDismiss: onCancel,
+      initialFocusRef: customerRef,
+    });
 
   const [customerId, setCustomerId] = useState<string>(CUSTOMERS[0]?.id ?? "");
   const [startTime, setStartTime] = useState(DEFAULT_START_TIME);
@@ -73,7 +74,11 @@ export function NewShiftModal({ onSubmit, onCancel }: NewShiftModalProps) {
       return;
     }
     setError(null);
-    onSubmit({ customerId, startTime: startTime.trim(), endTime: endTime.trim() });
+    onSubmit({
+      customerId,
+      startTime: startTime.trim(),
+      endTime: endTime.trim(),
+    });
   };
 
   // Once an error is showing, re-validate as the supervisor corrects it.
@@ -104,7 +109,7 @@ export function NewShiftModal({ onSubmit, onCancel }: NewShiftModalProps) {
   return (
     <div
       data-testid="new-shift-backdrop"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4"
+      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-950/40 p-4 pb-[20vh]"
       {...backdropProps}
     >
       <div
@@ -114,7 +119,7 @@ export function NewShiftModal({ onSubmit, onCancel }: NewShiftModalProps) {
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={descriptionId}
-        className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-5 shadow-xl focus:outline-none"
+        className="my-auto w-full max-w-md rounded-xl border border-slate-200 bg-white p-5 shadow-xl focus:outline-none"
       >
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-2.5">
@@ -125,7 +130,10 @@ export function NewShiftModal({ onSubmit, onCancel }: NewShiftModalProps) {
               <Plus className="h-5 w-5" />
             </div>
             <div>
-              <h2 id={titleId} className="text-base font-semibold text-slate-900">
+              <h2
+                id={titleId}
+                className="text-base font-semibold text-slate-900"
+              >
                 {t.newShift.title}
               </h2>
               <p id={descriptionId} className="text-xs text-slate-500">
@@ -211,7 +219,10 @@ export function NewShiftModal({ onSubmit, onCancel }: NewShiftModalProps) {
 
           {showHint && (
             <p id={hintId} className="-mt-2 text-2xs text-slate-500">
-              {t.newShift.timeHint(DEFAULT_START_TIME, f.time(DEFAULT_START_TIME))}
+              {t.newShift.timeHint(
+                DEFAULT_START_TIME,
+                f.time(DEFAULT_START_TIME),
+              )}
             </p>
           )}
 

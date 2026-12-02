@@ -61,15 +61,16 @@ export function ConfirmDialog({
   const dismissRef = useRef<HTMLButtonElement>(null);
   const styles = TONE_STYLES[tone];
   const Icon = tone === "primary" ? Info : AlertTriangle;
-  const { panelRef, panelProps, backdropProps } = useModalDialog<HTMLDivElement>({
-    onDismiss: onCancel,
-    initialFocusRef: dismissRef,
-  });
+  const { panelRef, panelProps, backdropProps } =
+    useModalDialog<HTMLDivElement>({
+      onDismiss: onCancel,
+      initialFocusRef: dismissRef,
+    });
 
   return (
     <div
       data-testid="confirm-dialog-backdrop"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4"
+      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-950/40 p-4 pb-[20vh]"
       {...backdropProps}
     >
       <div
@@ -79,7 +80,7 @@ export function ConfirmDialog({
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={descriptionId}
-        className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-5 shadow-xl focus:outline-none"
+        className="my-auto w-full max-w-md rounded-xl border border-slate-200 bg-white p-5 shadow-xl focus:outline-none"
       >
         <div className="flex items-start justify-between gap-3">
           <div className="flex min-w-0 items-start gap-3">
@@ -90,7 +91,10 @@ export function ConfirmDialog({
               <Icon className="h-5 w-5" />
             </div>
             <div className="min-w-0">
-              <h2 id={titleId} className="text-base font-semibold text-slate-900">
+              <h2
+                id={titleId}
+                className="text-base font-semibold text-slate-900"
+              >
                 {title}
               </h2>
               <div
