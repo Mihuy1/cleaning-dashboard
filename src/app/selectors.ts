@@ -1,0 +1,86 @@
+import {
+  CUSTOMERS,
+  parseTimeToMinutes,
+  type Customer,
+  type DashboardState,
+  type Shift,
+  type ShiftStatus,
+} from "../data";
+
+export interface ScheduleCounts {
+  activeCleaners: number;
+  totalCleaners: number;
+  assignedShifts: number;
+  unassignedShifts: number;
+  cancelledShifts: number;
+}
+
+export function getScheduleCounts(state: DashboardState): ScheduleCounts {
+  const countByStatus = (status: ShiftStatus) =>
+    state.shifts.filter((shift) => shift.status === status).length;
+
+  return {
+    activeCleaners: state.cleaners.filter((c) => c.status === "active").length,
+    totalCleaners: state.cleaners.length,
+    assignedShifts: countByStatus("assigned"),
+    unassignedShifts: countByStatus("unassigned"),
+    cancelledShifts: countByStatus("cancelled"),
+  };
+}
+
+export function sortShiftsByStartTime(shifts: readonly Shift[]): Shift[] {
+  return [...shifts].sort((a, b) => {
+    const startDiff =
+      parseTimeToMinutes(a.startTime) - parseTimeToMinutes(b.startTime);
+    if (startDiff !== 0) {
+      return startDiff;
+    }
+    const endDiff =
+      parseTimeToMinutes(a.endTime) - parseTimeToMinutes(b.endTime);
+    if (endDiff !== 0) {
+      return endDiff;
+    }
+    return a.id.localeCompare(b.id);
+  });
+}
+
+export function getShiftsByStatus(
+  state: DashboardState,
+  status: ShiftStatus,
+): Shift[] {
+  return sortShiftsByStartTime(
+    state.shifts.filter((shift) => shift.status === status),
+  );
+}
+
+export function getAssignedShiftsForCleaner(
+  state: DashboardState,
+  cleanerId: string,
+): Shift[] {
+  return sortShiftsByStartTime(
+    state.shifts.filter(
+      (shift) => shift.status === "assigned" && shift.cleanerId === cleanerId,
+    ),
+  );
+}
+
+export function findCustomer(
+  customerId: string,
+  customers: readonly Customer[] = CUSTOMERS,
+): Customer | undefined {
+  return customers.find((customer) => customer.id === customerId);
+}
+
+/** Number of past Customer Visits the Cleaner has with the Shift's Customer. */
+export function getFamiliarVisitsCount(
+  customerId: string,
+  cleanerId: string,
+  customers: readonly Customer[] = CUSTOMERS,
+): number {
+  const customer = findCustomer(customerId, customers);
+  if (!customer) {
+    return 0;
+  }
+  return customer.previousVisits.filter((visit) => visit.cleanerId === cleanerId)
+    .length;
+}
