@@ -88,8 +88,8 @@ export function Timeline({
                       onRequestStatusChange={onRequestStatusChange}
                     />
                   </div>
-                  <div className="overflow-x-auto lg:overflow-visible">
-                    <div className="min-w-170 lg:min-w-0">
+                  <div className="flex flex-col overflow-x-auto lg:overflow-visible">
+                    <div className="flex min-w-170 flex-1 flex-col lg:min-w-0">
                       <HourLabels
                         axis={axis}
                         className="h-7 border-b border-slate-100 bg-slate-50/70 lg:hidden"

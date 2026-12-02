@@ -25,7 +25,7 @@ export function TimelineTrack({
 
   return (
     <div
-      className={`relative min-h-20 w-full ${
+      className={`relative min-h-20 w-full flex-1 ${
         isAbsent ? "bg-rose-50/30 opacity-80" : "bg-white"
       }`}
     >
