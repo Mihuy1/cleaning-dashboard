@@ -2,8 +2,7 @@
 
 Selaimessa toimiva demo kotisiivousyrityksen työnjohtajalle. Sen avulla poissaolon aiheuttamat vuoromuutokset hoituvat nopeammin ja pienemmällä virheiden riskillä.
 
-- **Demo:** https://mihuy1.github.io/cleaning-dashboard/ (kirjautumista ei tarvita)
-- **Lähdekoodi:** https://github.com/Mihuy1/cleaning-dashboard
+- **Demo:** https://mihuy1.github.io/cleaning-dashboard/
 
 ## Ratkaistava ongelma
 
