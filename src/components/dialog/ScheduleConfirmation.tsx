@@ -49,11 +49,11 @@ function ShiftSummary({
   }
 
   return (
-    <dl className="m-0 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs">
+    <dl className="m-0 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 rounded-lg border border-line bg-surface-muted p-3 text-xs">
       {rows.map(([label, value]) => (
         <div key={label} className="contents">
-          <dt className="text-slate-500">{label}</dt>
-          <dd className="m-0 tabular-nums font-semibold text-slate-900">{value}</dd>
+          <dt className="text-fg-muted">{label}</dt>
+          <dd className="m-0 tabular-nums font-semibold text-fg">{value}</dd>
         </div>
       ))}
     </dl>
@@ -99,7 +99,7 @@ export function ScheduleConfirmation({
           description={
             <>
               <p className="m-0">{t.dialog.markActive.body(name)}</p>
-              <p className="m-0 font-medium text-slate-700">
+              <p className="m-0 font-medium text-fg-secondary">
                 {t.dialog.markActive.note}
               </p>
             </>
@@ -138,7 +138,7 @@ export function ScheduleConfirmation({
           description={
             <>
               <ShiftSummary shift={shift} state={state} />
-              <p className="m-0 font-medium text-rose-700">
+              <p className="m-0 font-medium text-danger-700">
                 {t.dialog.cancelShift.body}
               </p>
             </>
@@ -181,13 +181,13 @@ export function ScheduleConfirmation({
                 {t.dialog.overtimeAssign.body(cleaner.name, overtimeLabel)}
               </p>
               <ShiftSummary shift={shift} state={state} />
-              <dl className="m-0 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 rounded-lg border border-amber-200 bg-amber-50/70 p-3 text-xs">
+              <dl className="m-0 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 rounded-lg border border-warning-200 bg-warning-50/70 p-3 text-xs">
                 {projections.map(([label, projected, cap]) => (
                   <div key={label} className="contents">
-                    <dt className="text-slate-600">{label}</dt>
+                    <dt className="text-fg-tertiary">{label}</dt>
                     <dd
                       className={`m-0 tabular-nums font-semibold ${
-                        projected > cap ? "text-amber-700" : "text-slate-900"
+                        projected > cap ? "text-warning-700" : "text-fg"
                       }`}
                     >
                       {t.dialog.overtimeAssign.versusCap(
@@ -198,7 +198,7 @@ export function ScheduleConfirmation({
                   </div>
                 ))}
               </dl>
-              <p className="m-0 font-medium text-amber-900">
+              <p className="m-0 font-medium text-warning-900">
                 {t.dialog.overtimeAssign.consent}
               </p>
             </>

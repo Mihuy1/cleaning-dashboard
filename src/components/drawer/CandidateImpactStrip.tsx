@@ -14,28 +14,28 @@ const SEVERITY_STYLES: Record<
   { container: string; icon: string; toggle: string; divider: string; dot: string; after: string }
 > = {
   critical: {
-    container: "border-rose-200 bg-rose-50 text-rose-800",
-    icon: "text-rose-600",
-    toggle: "text-rose-800 hover:bg-rose-100/80",
-    divider: "border-rose-200/80",
-    dot: "bg-rose-500",
-    after: "text-rose-800",
+    container: "border-danger-200 bg-danger-50 text-danger-800",
+    icon: "text-danger-600",
+    toggle: "text-danger-800 hover:bg-danger-100/80",
+    divider: "border-danger-200/80",
+    dot: "bg-danger-500",
+    after: "text-danger-800",
   },
   warning: {
-    container: "border-amber-200 bg-amber-50 text-amber-900",
-    icon: "text-amber-700",
-    toggle: "text-amber-900 hover:bg-amber-100/80",
-    divider: "border-amber-200/80",
-    dot: "bg-amber-500",
-    after: "text-amber-900",
+    container: "border-warning-200 bg-warning-50 text-warning-900",
+    icon: "text-warning-700",
+    toggle: "text-warning-900 hover:bg-warning-100/80",
+    divider: "border-warning-200/80",
+    dot: "bg-warning-500",
+    after: "text-warning-900",
   },
   caution: {
-    container: "border-yellow-200 bg-yellow-50 text-yellow-900",
-    icon: "text-yellow-700",
-    toggle: "text-yellow-900 hover:bg-yellow-100/80",
-    divider: "border-yellow-200/80",
-    dot: "bg-yellow-500",
-    after: "text-yellow-900",
+    container: "border-caution-200 bg-caution-50 text-caution-900",
+    icon: "text-caution-700",
+    toggle: "text-caution-900 hover:bg-caution-100/80",
+    divider: "border-caution-200/80",
+    dot: "bg-caution-500",
+    after: "text-caution-900",
   },
 };
 
@@ -182,7 +182,7 @@ export function CandidateImpactStrip({ cleanerName, impact }: CandidateImpactStr
             return (
               <li
                 key={item.shift.id}
-                className="rounded-md bg-white/80 px-2.5 py-1.5 text-2xs text-slate-700"
+                className="rounded-md bg-surface/80 px-2.5 py-1.5 text-2xs text-fg-secondary"
               >
                 <p className="m-0 flex items-center gap-1.5">
                   <span
@@ -190,7 +190,7 @@ export function CandidateImpactStrip({ cleanerName, impact }: CandidateImpactStr
                     className={`h-1.5 w-1.5 shrink-0 rounded-full ${itemStyles.dot}`}
                   />
                   <span className="sr-only">{t.impact.severity[item.severity]}: </span>
-                  <span className="tabular-nums font-semibold text-slate-900">
+                  <span className="tabular-nums font-semibold text-fg">
                     {t.impact.shiftDetails(
                       f.timeRange(item.shift.startTime, item.shift.endTime),
                       item.customer?.name ?? t.timeline.unknownCustomer,
@@ -198,12 +198,12 @@ export function CandidateImpactStrip({ cleanerName, impact }: CandidateImpactStr
                     )}
                   </span>
                 </p>
-                <p className="m-0 mt-0.5 pl-3 text-slate-600">{copy.headline}</p>
-                <p className="m-0 mt-0.5 pl-3 tabular-nums text-slate-600">
+                <p className="m-0 mt-0.5 pl-3 text-fg-tertiary">{copy.headline}</p>
+                <p className="m-0 mt-0.5 pl-3 tabular-nums text-fg-tertiary">
                   <span>
                     {t.impact.before}: {copy.before}
                   </span>
-                  <span className="text-slate-400"> → </span>
+                  <span className="text-fg-faint"> → </span>
                   <span className={`font-medium ${itemStyles.after}`}>
                     {t.impact.after}: {copy.after}
                   </span>

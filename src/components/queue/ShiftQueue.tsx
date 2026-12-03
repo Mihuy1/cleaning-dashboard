@@ -44,31 +44,31 @@ export function ShiftQueue({
     `tabular-nums inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-semibold transition-colors ${
       activeTab === tab
         ? tab === "unassigned"
-          ? "bg-teal-50 text-teal-800 ring-1 ring-teal-200"
-          : "bg-rose-50 text-rose-800 ring-1 ring-rose-200"
-        : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+          ? "bg-accent-50 text-accent-800 ring-1 ring-accent-200"
+          : "bg-danger-50 text-danger-800 ring-1 ring-danger-200"
+        : "text-fg-tertiary hover:bg-surface-muted hover:text-fg"
     }`;
 
   let summary: ReactNode;
   if (activeTab === "unassigned") {
     summary =
       unassignedShifts.length === 0 ? (
-        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500">
-          <CheckCircle2 aria-hidden="true" className="h-3.5 w-3.5 text-emerald-600" />
+        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-fg-muted">
+          <CheckCircle2 aria-hidden="true" className="h-3.5 w-3.5 text-success-600" />
           {t.queue.allCovered}
         </span>
       ) : (
-        <p className="m-0 text-xs text-slate-500">{t.queue.unassignedHint}</p>
+        <p className="m-0 text-xs text-fg-muted">{t.queue.unassignedHint}</p>
       );
   } else {
     summary =
       cancelledShifts.length === 0 ? (
-        <span className="inline-flex items-center gap-1.5 text-xs text-slate-400">
-          <Ban aria-hidden="true" className="h-3.5 w-3.5 text-slate-400" />
+        <span className="inline-flex items-center gap-1.5 text-xs text-fg-faint">
+          <Ban aria-hidden="true" className="h-3.5 w-3.5 text-fg-faint" />
           {t.queue.noCancelled}
         </span>
       ) : (
-        <p className="m-0 text-xs text-slate-500">{t.queue.cancelledHint}</p>
+        <p className="m-0 text-xs text-fg-muted">{t.queue.cancelledHint}</p>
       );
   }
 
@@ -76,11 +76,11 @@ export function ShiftQueue({
     <section
       ref={ref}
       aria-label={t.queue.label}
-      className="rounded-xl border border-slate-200 bg-white shadow-xs"
+      className="rounded-xl border border-line bg-surface shadow-xs"
     >
       <div
         className={`flex flex-wrap items-center justify-between gap-2 px-4 py-2 ${
-          body ? "border-b border-slate-200" : ""
+          body ? "border-b border-line" : ""
         }`}
       >
         <div
@@ -99,7 +99,7 @@ export function ShiftQueue({
           >
             {t.queue.unassignedTab(unassignedShifts.length)}
             {unassignedShifts.length > 0 && (
-              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-warning-500" />
             )}
           </button>
           <button

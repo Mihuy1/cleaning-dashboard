@@ -5,6 +5,7 @@ import type {
   UnavailableReason,
 } from "../data";
 import type { ClockFormat } from "../lib/format";
+import type { ThemePreference } from "../theme/theme";
 
 function plural(count: number, one: string, many: string): string {
   return count === 1 ? one : many;
@@ -31,6 +32,12 @@ export const en = {
       "24h": "24-hour clock",
       "12h": "12-hour clock",
     } satisfies Record<ClockFormat, string>,
+    theme: "Theme",
+    themeOption: {
+      system: "System theme",
+      light: "Light theme",
+      dark: "Dark theme",
+    } satisfies Record<ThemePreference, string>,
   },
   header: {
     title: "Daily Schedule",

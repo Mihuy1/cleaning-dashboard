@@ -21,7 +21,7 @@ const DEFAULT_START_TIME = "13:00";
 const DEFAULT_END_TIME = "15:00";
 
 const FIELD_CLASS =
-  "mt-1.5 w-full rounded-lg border bg-white px-3 py-2 text-sm text-slate-900 focus:outline-2 focus:outline-offset-0 focus:outline-teal-600";
+  "mt-1.5 w-full rounded-lg border bg-surface px-3 py-2 text-sm text-fg focus:outline-2 focus:outline-offset-0 focus:outline-teal-600";
 
 /**
  * Validates a Shift's time window (surrounding whitespace ignored): strict
@@ -104,12 +104,12 @@ export function NewShiftModal({ onSubmit, onCancel }: NewShiftModalProps) {
       .filter(Boolean)
       .join(" ") || undefined;
   const fieldClass = (invalid: boolean) =>
-    `${FIELD_CLASS} ${invalid ? "border-rose-400" : "border-slate-300"}`;
+    `${FIELD_CLASS} ${invalid ? "border-danger-400" : "border-line-strong"}`;
 
   return (
     <div
       data-testid="new-shift-backdrop"
-      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-950/40 p-4 pb-[20vh]"
+      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-950/40 p-4 dark:bg-black/60 pb-[20vh]"
       {...backdropProps}
     >
       <div
@@ -119,24 +119,24 @@ export function NewShiftModal({ onSubmit, onCancel }: NewShiftModalProps) {
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={descriptionId}
-        className="my-auto w-full max-w-md rounded-xl border border-slate-200 bg-white p-5 shadow-xl focus:outline-none"
+        className="my-auto w-full max-w-md rounded-xl border border-line bg-surface p-5 shadow-xl focus:outline-none"
       >
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <div
               aria-hidden="true"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-teal-50 text-teal-700"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent-50 text-accent-700"
             >
               <Plus className="h-5 w-5" />
             </div>
             <div>
               <h2
                 id={titleId}
-                className="text-base font-semibold text-slate-900"
+                className="text-base font-semibold text-fg"
               >
                 {t.newShift.title}
               </h2>
-              <p id={descriptionId} className="text-xs text-slate-500">
+              <p id={descriptionId} className="text-xs text-fg-muted">
                 {t.newShift.description}
               </p>
             </div>
@@ -145,7 +145,7 @@ export function NewShiftModal({ onSubmit, onCancel }: NewShiftModalProps) {
             type="button"
             onClick={onCancel}
             aria-label={t.dialog.close}
-            className="rounded-md p-1 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600"
+            className="rounded-md p-1 text-fg-faint transition-colors hover:bg-surface-strong hover:text-fg-tertiary"
           >
             <X aria-hidden="true" className="h-4 w-4" />
           </button>
@@ -155,7 +155,7 @@ export function NewShiftModal({ onSubmit, onCancel }: NewShiftModalProps) {
           <div>
             <label
               htmlFor={`${titleId}-customer`}
-              className="block text-xs font-medium text-slate-700"
+              className="block text-xs font-medium text-fg-secondary"
             >
               {t.newShift.customer}
             </label>
@@ -178,7 +178,7 @@ export function NewShiftModal({ onSubmit, onCancel }: NewShiftModalProps) {
             <div>
               <label
                 htmlFor={`${titleId}-start`}
-                className="block text-xs font-medium text-slate-700"
+                className="block text-xs font-medium text-fg-secondary"
               >
                 {t.newShift.startTime}
               </label>
@@ -198,7 +198,7 @@ export function NewShiftModal({ onSubmit, onCancel }: NewShiftModalProps) {
             <div>
               <label
                 htmlFor={`${titleId}-end`}
-                className="block text-xs font-medium text-slate-700"
+                className="block text-xs font-medium text-fg-secondary"
               >
                 {t.newShift.endTime}
               </label>
@@ -218,7 +218,7 @@ export function NewShiftModal({ onSubmit, onCancel }: NewShiftModalProps) {
           </div>
 
           {showHint && (
-            <p id={hintId} className="-mt-2 text-2xs text-slate-500">
+            <p id={hintId} className="-mt-2 text-2xs text-fg-muted">
               {t.newShift.timeHint(
                 DEFAULT_START_TIME,
                 f.time(DEFAULT_START_TIME),
@@ -230,7 +230,7 @@ export function NewShiftModal({ onSubmit, onCancel }: NewShiftModalProps) {
             <p
               id={errorId}
               role="alert"
-              className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700"
+              className="rounded-lg border border-danger-200 bg-danger-50 px-3 py-2 text-xs font-medium text-danger-700"
             >
               {t.newShift.errors[error]}
             </p>
@@ -240,7 +240,7 @@ export function NewShiftModal({ onSubmit, onCancel }: NewShiftModalProps) {
             <button
               type="button"
               onClick={onCancel}
-              className="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600"
+              className="rounded-lg border border-line-strong bg-surface px-3.5 py-2 text-sm font-medium text-fg-secondary transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600"
             >
               {t.dialog.dismiss}
             </button>

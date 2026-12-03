@@ -32,6 +32,12 @@ export const fi: Messages = {
       "24h": "24 tunnin kello",
       "12h": "12 tunnin kello",
     },
+    theme: "Teema",
+    themeOption: {
+      system: "Järjestelmän teema",
+      light: "Vaalea teema",
+      dark: "Tumma teema",
+    },
   },
   header: {
     title: "Päivän aikataulu",

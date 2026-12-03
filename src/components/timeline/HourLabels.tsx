@@ -27,9 +27,9 @@ export function HourLabels({ axis, label, className = "" }: HourLabelsProps) {
           style={{ left: `${axisPercent(axis, hour * 60)}%` }}
           className="absolute top-0 bottom-0 flex items-center"
         >
-          <span aria-hidden="true" className="h-2 self-end border-l border-slate-300" />
+          <span aria-hidden="true" className="h-2 self-end border-l border-line-strong" />
           <span
-            className={`tabular-nums text-2xs font-medium text-slate-500 ${
+            className={`tabular-nums text-2xs font-medium text-fg-muted ${
               index === 0
                 ? "translate-x-1.5"
                 : index === lastIndex

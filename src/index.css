@@ -1,13 +1,273 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
 @theme {
-  --text-2xs: 0.8125rem; /* 13px (was 11px) */
-  --text-3xs: 0.75rem; /* 12px (was 10px) */
+  --text-2xs: 0.8125rem;
+  --text-3xs: 0.75rem;
+
+  /* Backgrounds */
+  --color-canvas: var(--color-slate-50); /* page background */
+  --color-surface: var(--color-white); /* cards, dialogs, inputs */
+  --color-surface-muted: var(--color-slate-50); /* insets, hover */
+  --color-surface-strong: var(--color-slate-100);
+  --color-surface-stronger: var(--color-slate-200);
+
+  /* Text, strongest to faintest */
+  --color-fg: var(--color-slate-900);
+  --color-fg-soft: var(--color-slate-800);
+  --color-fg-secondary: var(--color-slate-700);
+  --color-fg-tertiary: var(--color-slate-600);
+  --color-fg-muted: var(--color-slate-500);
+  --color-fg-faint: var(--color-slate-400);
+
+  /* Borders, faintest to strongest */
+  --color-line-faint: var(--color-slate-100);
+  --color-line: var(--color-slate-200);
+  --color-line-strong: var(--color-slate-300);
+  --color-line-stronger: var(--color-slate-400);
+
+  /*
+   * Status ramps. Steps mirror Tailwind's (50 = tint … 900 = deepest text);
+   * in dark mode the tints become translucent and the text steps lighten.
+   */
+  /* accent (teal) */
+  --color-accent-50: var(--color-teal-50);
+  --color-accent-100: var(--color-teal-100);
+  --color-accent-200: var(--color-teal-200);
+  --color-accent-300: var(--color-teal-300);
+  --color-accent-400: var(--color-teal-400);
+  --color-accent-500: var(--color-teal-500);
+  --color-accent-600: var(--color-teal-600);
+  --color-accent-700: var(--color-teal-700);
+  --color-accent-800: var(--color-teal-800);
+  --color-accent-900: var(--color-teal-900);
+
+  /* success (emerald) */
+  --color-success-50: var(--color-emerald-50);
+  --color-success-100: var(--color-emerald-100);
+  --color-success-200: var(--color-emerald-200);
+  --color-success-300: var(--color-emerald-300);
+  --color-success-400: var(--color-emerald-400);
+  --color-success-500: var(--color-emerald-500);
+  --color-success-600: var(--color-emerald-600);
+  --color-success-700: var(--color-emerald-700);
+  --color-success-800: var(--color-emerald-800);
+  --color-success-900: var(--color-emerald-900);
+
+  /* warning (amber) */
+  --color-warning-50: var(--color-amber-50);
+  --color-warning-100: var(--color-amber-100);
+  --color-warning-200: var(--color-amber-200);
+  --color-warning-300: var(--color-amber-300);
+  --color-warning-400: var(--color-amber-400);
+  --color-warning-500: var(--color-amber-500);
+  --color-warning-600: var(--color-amber-600);
+  --color-warning-700: var(--color-amber-700);
+  --color-warning-800: var(--color-amber-800);
+  --color-warning-900: var(--color-amber-900);
+
+  /* caution (yellow) */
+  --color-caution-50: var(--color-yellow-50);
+  --color-caution-100: var(--color-yellow-100);
+  --color-caution-200: var(--color-yellow-200);
+  --color-caution-300: var(--color-yellow-300);
+  --color-caution-400: var(--color-yellow-400);
+  --color-caution-500: var(--color-yellow-500);
+  --color-caution-600: var(--color-yellow-600);
+  --color-caution-700: var(--color-yellow-700);
+  --color-caution-800: var(--color-yellow-800);
+  --color-caution-900: var(--color-yellow-900);
+
+  /* danger (rose) */
+  --color-danger-50: var(--color-rose-50);
+  --color-danger-100: var(--color-rose-100);
+  --color-danger-200: var(--color-rose-200);
+  --color-danger-300: var(--color-rose-300);
+  --color-danger-400: var(--color-rose-400);
+  --color-danger-500: var(--color-rose-500);
+  --color-danger-600: var(--color-rose-600);
+  --color-danger-700: var(--color-rose-700);
+  --color-danger-800: var(--color-rose-800);
+  --color-danger-900: var(--color-rose-900);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-canvas: var(--color-neutral-950);
+  --color-surface: var(--color-neutral-900);
+  --color-surface-muted: color-mix(
+    in oklab,
+    var(--color-neutral-800) 60%,
+    var(--color-neutral-900)
+  );
+  --color-surface-strong: var(--color-neutral-800);
+  --color-surface-stronger: var(--color-neutral-700);
+
+  --color-fg: var(--color-neutral-100);
+  --color-fg-soft: var(--color-neutral-200);
+  --color-fg-secondary: var(--color-neutral-300);
+  --color-fg-tertiary: var(--color-neutral-400);
+  --color-fg-muted: var(--color-neutral-400);
+  --color-fg-faint: var(--color-neutral-500);
+
+  --color-line-faint: color-mix(
+    in oklab,
+    var(--color-neutral-800) 60%,
+    transparent
+  );
+  --color-line: var(--color-neutral-800);
+  --color-line-strong: var(--color-neutral-700);
+  --color-line-stronger: var(--color-neutral-600);
+
+  /* accent */
+  --color-accent-50: color-mix(
+    in oklab,
+    var(--color-teal-500) 12%,
+    transparent
+  );
+  --color-accent-100: color-mix(
+    in oklab,
+    var(--color-teal-500) 20%,
+    transparent
+  );
+  --color-accent-200: color-mix(
+    in oklab,
+    var(--color-teal-500) 30%,
+    transparent
+  );
+  --color-accent-300: color-mix(
+    in oklab,
+    var(--color-teal-500) 45%,
+    transparent
+  );
+  --color-accent-400: var(--color-teal-500);
+  --color-accent-500: var(--color-teal-500);
+  --color-accent-600: var(--color-teal-400);
+  --color-accent-700: var(--color-teal-300);
+  --color-accent-800: var(--color-teal-200);
+  --color-accent-900: var(--color-teal-100);
+
+  /* success */
+  --color-success-50: color-mix(
+    in oklab,
+    var(--color-emerald-500) 12%,
+    transparent
+  );
+  --color-success-100: color-mix(
+    in oklab,
+    var(--color-emerald-500) 20%,
+    transparent
+  );
+  --color-success-200: color-mix(
+    in oklab,
+    var(--color-emerald-500) 30%,
+    transparent
+  );
+  --color-success-300: color-mix(
+    in oklab,
+    var(--color-emerald-500) 45%,
+    transparent
+  );
+  --color-success-400: var(--color-emerald-500);
+  --color-success-500: var(--color-emerald-500);
+  --color-success-600: var(--color-emerald-400);
+  --color-success-700: var(--color-emerald-300);
+  --color-success-800: var(--color-emerald-200);
+  --color-success-900: var(--color-emerald-100);
+
+  /* warning */
+  --color-warning-50: color-mix(
+    in oklab,
+    var(--color-amber-500) 12%,
+    transparent
+  );
+  --color-warning-100: color-mix(
+    in oklab,
+    var(--color-amber-500) 20%,
+    transparent
+  );
+  --color-warning-200: color-mix(
+    in oklab,
+    var(--color-amber-500) 30%,
+    transparent
+  );
+  --color-warning-300: color-mix(
+    in oklab,
+    var(--color-amber-500) 45%,
+    transparent
+  );
+  --color-warning-400: var(--color-amber-500);
+  --color-warning-500: var(--color-amber-500);
+  --color-warning-600: var(--color-amber-400);
+  --color-warning-700: var(--color-amber-300);
+  --color-warning-800: var(--color-amber-200);
+  --color-warning-900: var(--color-amber-100);
+
+  /* caution */
+  --color-caution-50: color-mix(
+    in oklab,
+    var(--color-yellow-500) 12%,
+    transparent
+  );
+  --color-caution-100: color-mix(
+    in oklab,
+    var(--color-yellow-500) 20%,
+    transparent
+  );
+  --color-caution-200: color-mix(
+    in oklab,
+    var(--color-yellow-500) 30%,
+    transparent
+  );
+  --color-caution-300: color-mix(
+    in oklab,
+    var(--color-yellow-500) 45%,
+    transparent
+  );
+  --color-caution-400: var(--color-yellow-500);
+  --color-caution-500: var(--color-yellow-500);
+  --color-caution-600: var(--color-yellow-400);
+  --color-caution-700: var(--color-yellow-300);
+  --color-caution-800: var(--color-yellow-200);
+  --color-caution-900: var(--color-yellow-100);
+
+  /* danger */
+  --color-danger-50: color-mix(
+    in oklab,
+    var(--color-rose-500) 12%,
+    transparent
+  );
+  --color-danger-100: color-mix(
+    in oklab,
+    var(--color-rose-500) 20%,
+    transparent
+  );
+  --color-danger-200: color-mix(
+    in oklab,
+    var(--color-rose-500) 30%,
+    transparent
+  );
+  --color-danger-300: color-mix(
+    in oklab,
+    var(--color-rose-500) 45%,
+    transparent
+  );
+  --color-danger-400: var(--color-rose-500);
+  --color-danger-500: var(--color-rose-500);
+  --color-danger-600: var(--color-rose-400);
+  --color-danger-700: var(--color-rose-300);
+  --color-danger-800: var(--color-rose-200);
+  --color-danger-900: var(--color-rose-100);
 }
 
 @layer base {
   html {
     font-size: 100%;
+    color-scheme: light;
+    background-color: var(--color-canvas);
+    color: var(--color-fg);
   }
 
   html,
