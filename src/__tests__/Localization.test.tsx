@@ -68,10 +68,15 @@ function getHourAxisLabels(name: string): string[] {
     .map((item) => item.textContent ?? "");
 }
 
-async function markAbsent(user: User, cleanerName: string, buttonName: string) {
-  await user.click(getCleanerRow(cleanerName).getByRole("button", { name: buttonName }));
+async function markAbsent(
+  user: User,
+  cleanerName: string,
+  rowButtonName: string,
+  confirmButtonName = rowButtonName,
+) {
+  await user.click(getCleanerRow(cleanerName).getByRole("button", { name: rowButtonName }));
   await user.click(
-    within(screen.getByRole("dialog")).getByRole("button", { name: buttonName }),
+    within(screen.getByRole("dialog")).getByRole("button", { name: confirmButtonName }),
   );
 }
 
@@ -133,7 +138,7 @@ describe("<App /> language switch (EN ↔ FI)", () => {
     expect(aino.getByRole("group", { name: "Päivän tunnit" })).toHaveTextContent(
       "0 h / 8 h",
     );
-    expect(aino.getByRole("button", { name: "Merkitse aktiiviseksi" })).toBeInTheDocument();
+    expect(aino.getByRole("button", { name: "Merkitse aktiivinen" })).toBeInTheDocument();
     const sofia = getCleanerRow("Sofia Mäkinen");
     expect(sofia.getByText("Aktiivinen")).toBeInTheDocument();
     expect(screen.getByRole("listitem", { name: "Sofia Mäkinen" })).toHaveTextContent(
@@ -161,7 +166,7 @@ describe("<App /> language switch (EN ↔ FI)", () => {
     // Confirmation dialogs are localized.
     await user.click(
       getCleanerRow("Sofia Mäkinen").getByRole("button", {
-        name: "Merkitse poissaolevaksi",
+        name: "Merkitse poissa",
       }),
     );
     const dialog = screen.getByRole("dialog", {
@@ -188,7 +193,7 @@ describe("<App /> language switch (EN ↔ FI)", () => {
     const user = userEvent.setup();
     renderApp();
     await switchLanguage(user, "FI");
-    await markAbsent(user, "Aino Korhonen", "Merkitse poissaolevaksi");
+    await markAbsent(user, "Aino Korhonen", "Merkitse poissa", "Merkitse poissaolevaksi");
     await openDrawer(user, "08:00–09:30, Sari Koskinen", "Osoita");
 
     const drawer = screen.getByRole("dialog", { name: "Osoita vuoro Sari Koskinen" });
@@ -256,7 +261,7 @@ describe("<App /> language switch (EN ↔ FI)", () => {
     const user = userEvent.setup();
     renderApp();
     await switchLanguage(user, "FI");
-    await markAbsent(user, "Aino Korhonen", "Merkitse poissaolevaksi");
+    await markAbsent(user, "Aino Korhonen", "Merkitse poissa", "Merkitse poissaolevaksi");
     await openDrawer(user, "15:00–18:00, Katriina Salonen", "Osoita");
     const drawer = screen.getByRole("dialog", {
       name: "Osoita vuoro Katriina Salonen",
@@ -294,7 +299,7 @@ describe("<App /> language switch (EN ↔ FI)", () => {
     const user = userEvent.setup();
     renderApp();
     await switchLanguage(user, "FI");
-    await markAbsent(user, "Aino Korhonen", "Merkitse poissaolevaksi");
+    await markAbsent(user, "Aino Korhonen", "Merkitse poissa", "Merkitse poissaolevaksi");
     const banned =
       /työntekijä|henkilökun|henkilöstö|asiakkuu|klient|kotitalou|keikka|varaus|ajanvara|piiri|vyöhyke|postinumero/i;
     const collect = () =>

@@ -8,6 +8,8 @@ import { SelectedShiftStrip } from "./SelectedShiftStrip";
 import { TimelineTrack } from "./TimelineTrack";
 import { computeTimelineAxis } from "./timelineAxis";
 
+const ROW_GRID = "lg:grid lg:grid-cols-[288px_1fr]";
+
 interface TimelineProps {
   state: DashboardState;
   onRequestStatusChange: (cleaner: Cleaner) => void;
@@ -49,7 +51,7 @@ export function Timeline({
     >
       <div className="lg:overflow-x-auto">
         <div className="lg:min-w-240">
-          <div className="hidden border-b border-line bg-surface-muted/80 lg:grid lg:grid-cols-[252px_1fr]">
+          <div className={`hidden border-b border-line bg-surface-muted/80 ${ROW_GRID}`}>
             <div className="sticky left-0 z-10 flex items-center justify-between border-r border-line bg-surface-muted px-3 py-1.5">
               <h2 className="text-2xs font-semibold tracking-wide text-fg-muted uppercase">
                 {t.timeline.cleanersHeading(state.cleaners.length)}
@@ -72,7 +74,7 @@ export function Timeline({
                 <li
                   key={cleaner.id}
                   aria-labelledby={headingId}
-                  className={`flex flex-col lg:grid lg:grid-cols-[252px_1fr] ${
+                  className={`flex flex-col ${ROW_GRID} ${
                     isAbsent ? "bg-danger-50/30" : "bg-surface"
                   }`}
                 >
