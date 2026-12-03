@@ -27,10 +27,10 @@ export function HourMeter({
   return (
     <div role="group" aria-label={label}>
       <div className="flex items-center justify-between text-3xs leading-none">
-        <span className="text-slate-500">{caption}</span>
+        <span className="text-fg-muted">{caption}</span>
         <span
           className={`tabular-nums font-medium ${
-            isOverCap ? "text-amber-700" : "text-slate-700"
+            isOverCap ? "text-warning-700" : "text-fg-secondary"
           }`}
         >
           {f.hours(worked)} / {f.hours(cap)}
@@ -39,12 +39,12 @@ export function HourMeter({
       </div>
       <div
         aria-hidden="true"
-        className="mt-1 h-1 w-full overflow-hidden rounded-full bg-slate-100"
+        className="mt-1 h-1 w-full overflow-hidden rounded-full bg-surface-strong"
       >
         <div
           style={{ width: `${percent}%` }}
           className={`h-full rounded-full transition-all ${
-            isOverCap ? "bg-amber-500" : barClassName
+            isOverCap ? "bg-warning-500" : barClassName
           }`}
         />
       </div>

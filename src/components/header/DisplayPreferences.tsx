@@ -1,6 +1,9 @@
 import type { ReactNode } from "react";
+import { Monitor, Moon, Sun, type LucideIcon } from "lucide-react";
 import { CLOCK_FORMATS, LOCALES, type Locale } from "../../lib/format";
 import { useLocale } from "../../i18n/useMessages";
+import { THEME_PREFERENCES, type ThemePreference } from "../../theme/theme";
+import { useTheme } from "../../theme/useTheme";
 
 /** Endonyms, shown the same in every locale. */
 const LANGUAGE_NAMES: Record<Locale, string> = {
@@ -8,12 +11,18 @@ const LANGUAGE_NAMES: Record<Locale, string> = {
   fi: "Suomi",
 };
 
+const THEME_ICONS: Record<ThemePreference, LucideIcon> = {
+  system: Monitor,
+  light: Sun,
+  dark: Moon,
+};
+
 function SegmentedGroup({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div
       role="group"
       aria-label={label}
-      className="inline-flex items-center rounded-lg border border-slate-200 bg-slate-50 p-0.5"
+      className="inline-flex items-center rounded-lg border border-line bg-surface-muted p-0.5"
     >
       {children}
     </div>
@@ -24,12 +33,15 @@ function SegmentButton({
   pressed,
   onClick,
   title,
+  ariaLabel,
   lang,
   children,
 }: {
   pressed: boolean;
   onClick: () => void;
   title: string;
+  /** Accessible name for icon-only buttons. */
+  ariaLabel?: string;
   lang?: string;
   children: ReactNode;
 }) {
@@ -39,11 +51,12 @@ function SegmentButton({
       aria-pressed={pressed}
       onClick={onClick}
       title={title}
+      aria-label={ariaLabel}
       lang={lang}
       className={`tabular-nums rounded-md px-2 py-1 text-2xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-teal-600 ${
         pressed
-          ? "bg-white text-slate-900 shadow-xs ring-1 ring-slate-200"
-          : "text-slate-500 hover:text-slate-800"
+          ? "bg-surface text-fg shadow-xs ring-1 ring-line"
+          : "text-fg-muted hover:text-fg-soft"
       }`}
     >
       {children}
@@ -51,9 +64,10 @@ function SegmentButton({
   );
 }
 
-/** Compact `EN` / `FI` language switch and `24h` / `12h` clock toggle. */
+/** Compact `EN` / `FI` language switch, `24h` / `12h` clock toggle and theme picker. */
 export function DisplayPreferences() {
   const { locale, clockFormat, messages: t, setLocale, setClockFormat } = useLocale();
+  const { preference: themePreference, setPreference: setThemePreference } = useTheme();
 
   return (
     <div
@@ -85,6 +99,22 @@ export function DisplayPreferences() {
             {t.preferences.clock[option]}
           </SegmentButton>
         ))}
+      </SegmentedGroup>
+      <SegmentedGroup label={t.preferences.theme}>
+        {THEME_PREFERENCES.map((option) => {
+          const Icon = THEME_ICONS[option];
+          return (
+            <SegmentButton
+              key={option}
+              pressed={themePreference === option}
+              onClick={() => setThemePreference(option)}
+              title={t.preferences.themeOption[option]}
+              ariaLabel={t.preferences.themeOption[option]}
+            >
+              <Icon aria-hidden="true" className="h-3.5 w-3.5" />
+            </SegmentButton>
+          );
+        })}
       </SegmentedGroup>
     </div>
   );

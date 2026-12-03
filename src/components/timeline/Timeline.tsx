@@ -8,6 +8,8 @@ import { SelectedShiftStrip } from "./SelectedShiftStrip";
 import { TimelineTrack } from "./TimelineTrack";
 import { computeTimelineAxis } from "./timelineAxis";
 
+const ROW_GRID = "lg:grid lg:grid-cols-[288px_1fr]";
+
 interface TimelineProps {
   state: DashboardState;
   onRequestStatusChange: (cleaner: Cleaner) => void;
@@ -45,25 +47,31 @@ export function Timeline({
   return (
     <section
       aria-label={t.timeline.label}
-      className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs"
+      className="overflow-hidden rounded-xl border border-line bg-surface shadow-xs"
     >
       <div className="lg:overflow-x-auto">
         <div className="lg:min-w-240">
-          <div className="hidden border-b border-slate-200 bg-slate-50/80 lg:grid lg:grid-cols-[252px_1fr]">
-            <div className="sticky left-0 z-10 flex items-center justify-between border-r border-slate-200 bg-slate-50 px-3 py-1.5">
-              <h2 className="text-2xs font-semibold tracking-wide text-slate-500 uppercase">
+          <div
+            className={`hidden border-b border-line bg-surface-muted/80 ${ROW_GRID}`}
+          >
+            <div className="sticky left-0 z-10 flex items-center justify-between border-r border-line bg-surface-muted px-3 py-1.5">
+              <h2 className="text-2xs font-semibold tracking-wide text-fg-muted uppercase">
                 {t.timeline.cleanersHeading(state.cleaners.length)}
               </h2>
-              <span className="tabular-nums text-2xs font-medium text-slate-400">
+              <span className="tabular-nums text-2xs font-medium text-fg-faint">
                 {f.hourLabel(axis.startHour)}–{f.hourLabel(axis.endHour)}
               </span>
             </div>
-            <HourLabels axis={axis} label={t.timeline.hoursAxis} className="h-8" />
+            <HourLabels
+              axis={axis}
+              label={t.timeline.hoursAxis}
+              className="h-8"
+            />
           </div>
 
           <ul
             aria-label={t.timeline.cleanersList}
-            className="m-0 list-none divide-y divide-slate-200 p-0"
+            className="m-0 list-none divide-y divide-line p-0"
           >
             {state.cleaners.map((cleaner) => {
               const isAbsent = cleaner.status === "absent";
@@ -72,13 +80,13 @@ export function Timeline({
                 <li
                   key={cleaner.id}
                   aria-labelledby={headingId}
-                  className={`flex flex-col lg:grid lg:grid-cols-[252px_1fr] ${
-                    isAbsent ? "bg-rose-50/30" : "bg-white"
+                  className={`flex flex-col ${ROW_GRID} ${
+                    isAbsent ? "bg-danger-50/30" : "bg-surface"
                   }`}
                 >
                   <div
-                    className={`border-b border-slate-100 p-2.5 lg:sticky lg:left-0 lg:z-10 lg:border-r lg:border-b-0 lg:border-slate-200 ${
-                      isAbsent ? "bg-rose-50/40" : "bg-white"
+                    className={`border-b border-line-faint p-4 lg:sticky lg:left-0 lg:z-10 lg:border-r lg:border-b-0 lg:border-line ${
+                      isAbsent ? "bg-danger-50/40" : "bg-surface"
                     }`}
                   >
                     <CleanerSummary
@@ -92,7 +100,7 @@ export function Timeline({
                     <div className="flex min-w-170 flex-1 flex-col lg:min-w-0">
                       <HourLabels
                         axis={axis}
-                        className="h-7 border-b border-slate-100 bg-slate-50/70 lg:hidden"
+                        className="h-7 border-b border-line-faint bg-surface-muted/70 lg:hidden"
                       />
                       <TimelineTrack
                         cleaner={cleaner}

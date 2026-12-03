@@ -5,7 +5,10 @@ import {
   getScheduleCounts,
   getShiftsByStatus,
 } from "./app/selectors";
-import { useDashboardState, type MutationResult } from "./app/useDashboardState";
+import {
+  useDashboardState,
+  type MutationResult,
+} from "./app/useDashboardState";
 import { NewShiftModal } from "./components/dialog/NewShiftModal";
 import {
   ScheduleConfirmation,
@@ -28,20 +31,19 @@ import type {
 } from "./data";
 import { LocaleProvider } from "./i18n/LocaleProvider";
 import { useMessages } from "./i18n/useMessages";
+import { ThemeProvider } from "./theme/ThemeProvider";
 
 export interface AppProps {
-  /**
-   * Storage backing persistence of both the schedule and the display
-   * preferences (separate keys); defaults to `localStorage`. Injectable for tests.
-   */
   storage?: StorageLike | null;
 }
 
 export function App({ storage }: AppProps) {
   return (
-    <LocaleProvider storage={storage}>
-      <Dashboard storage={storage} />
-    </LocaleProvider>
+    <ThemeProvider storage={storage}>
+      <LocaleProvider storage={storage}>
+        <Dashboard storage={storage} />
+      </LocaleProvider>
+    </ThemeProvider>
   );
 }
 
@@ -98,7 +100,9 @@ function Dashboard({ storage }: AppProps) {
       });
       return;
     }
-    setActionFailed(!actions.assignShift(drawerShift.id, candidate.cleaner.id).ok);
+    setActionFailed(
+      !actions.assignShift(drawerShift.id, candidate.cleaner.id).ok,
+    );
   };
 
   const requestUnassign = (shift: Shift) =>
@@ -108,7 +112,10 @@ function Dashboard({ storage }: AppProps) {
 
   const selectQueueTab = (tab: QueueTab) => {
     setActiveQueueTab(tab);
-    queueRef.current?.scrollIntoView?.({ behavior: "smooth", block: "nearest" });
+    queueRef.current?.scrollIntoView?.({
+      behavior: "smooth",
+      block: "nearest",
+    });
   };
 
   const confirmPending = () => {
@@ -151,7 +158,7 @@ function Dashboard({ storage }: AppProps) {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+    <div className="min-h-screen bg-canvas text-fg">
       <main
         inert={pending !== null || newShiftOpen || drawerShift !== null}
         className="mx-auto max-w-390 space-y-3 px-4 py-4 sm:px-6 lg:px-8"
@@ -159,17 +166,20 @@ function Dashboard({ storage }: AppProps) {
         {actionFailed && (
           <div
             role="alert"
-            className="flex items-center justify-between gap-3 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-800"
+            className="flex items-center justify-between gap-3 rounded-lg border border-danger-200 bg-danger-50 px-3 py-2 text-xs font-medium text-danger-800"
           >
             <span className="inline-flex items-center gap-2">
-              <AlertCircle aria-hidden="true" className="h-4 w-4 shrink-0 text-rose-600" />
+              <AlertCircle
+                aria-hidden="true"
+                className="h-4 w-4 shrink-0 text-danger-600"
+              />
               {t.errors.actionFailed}
             </span>
             <button
               type="button"
               onClick={() => setActionFailed(false)}
               aria-label={t.errors.dismiss}
-              className="rounded p-0.5 text-rose-600 hover:bg-rose-100"
+              className="rounded p-0.5 text-danger-600 hover:bg-danger-100"
             >
               <X aria-hidden="true" className="h-4 w-4" />
             </button>

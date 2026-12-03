@@ -32,6 +32,12 @@ export const fi: Messages = {
       "24h": "24 tunnin kello",
       "12h": "12 tunnin kello",
     },
+    theme: "Teema",
+    themeOption: {
+      system: "Järjestelmän teema",
+      light: "Vaalea teema",
+      dark: "Tumma teema",
+    },
   },
   header: {
     title: "Päivän aikataulu",
@@ -111,8 +117,8 @@ export const fi: Messages = {
     daily: "Päivä",
     weekly: "Viikko",
     overCap: "Ylityö",
-    markAbsent: "Merkitse poissaolevaksi",
-    markActive: "Merkitse aktiiviseksi",
+    markAbsent: "Merkitse poissa",
+    markActive: "Merkitse aktiivinen",
     noShifts: "Ei osoitettuja vuoroja tänään",
     absentTrack: "Merkitty poissaolevaksi — vuorot siirretty vapaisiin vuoroihin",
     shiftsFor: (cleanerName: string) => `Siivoojan ${cleanerName} vuorot`,

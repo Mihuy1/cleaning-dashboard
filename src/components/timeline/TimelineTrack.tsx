@@ -26,7 +26,7 @@ export function TimelineTrack({
   return (
     <div
       className={`relative min-h-20 w-full flex-1 ${
-        isAbsent ? "bg-rose-50/30 opacity-80" : "bg-white"
+        isAbsent ? "bg-danger-50/30 opacity-80" : "bg-surface"
       }`}
     >
       {axis.hours.map((hour) => (
@@ -34,7 +34,7 @@ export function TimelineTrack({
           key={hour}
           aria-hidden="true"
           style={{ left: `${axisPercent(axis, hour * 60)}%` }}
-          className="pointer-events-none absolute top-0 bottom-0 border-l border-slate-100"
+          className="pointer-events-none absolute top-0 bottom-0 border-l border-line-faint"
         />
       ))}
 
@@ -59,12 +59,12 @@ export function TimelineTrack({
       {shifts.length === 0 && (
         <div className="flex h-full min-h-20 items-center justify-center px-4">
           {isAbsent ? (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-rose-200/80 bg-rose-50/80 px-2.5 py-0.5 text-xs font-medium text-rose-700">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-danger-200/80 bg-danger-50/80 px-2.5 py-0.5 text-xs font-medium text-danger-700">
               <UserX aria-hidden="true" className="h-3.5 w-3.5" />
               {t.timeline.absentTrack}
             </span>
           ) : (
-            <span className="text-xs text-slate-400">{t.timeline.noShifts}</span>
+            <span className="text-xs text-fg-faint">{t.timeline.noShifts}</span>
           )}
         </div>
       )}

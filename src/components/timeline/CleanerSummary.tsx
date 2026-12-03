@@ -34,7 +34,7 @@ export function CleanerSummary({
         <h3
           id={headingId}
           className={`truncate text-[0.8125rem] leading-tight font-semibold ${
-            isAbsent ? "text-slate-500" : "text-slate-900"
+            isAbsent ? "text-fg-muted" : "text-fg"
           }`}
         >
           {cleaner.name}
@@ -42,14 +42,14 @@ export function CleanerSummary({
         <span
           className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-1.5 py-0 text-3xs leading-4 font-medium ${
             isAbsent
-              ? "border-rose-200 bg-rose-50 text-rose-700"
-              : "border-emerald-200 bg-emerald-50 text-emerald-700"
+              ? "border-danger-200 bg-danger-50 text-danger-700"
+              : "border-success-200 bg-success-50 text-success-700"
           }`}
         >
           <span
             aria-hidden="true"
             className={`h-1.5 w-1.5 rounded-full ${
-              isAbsent ? "bg-rose-500" : "bg-emerald-500"
+              isAbsent ? "bg-danger-500" : "bg-success-500"
             }`}
           />
           {t.timeline.status[cleaner.status]}
@@ -62,20 +62,20 @@ export function CleanerSummary({
           caption={t.timeline.daily}
           worked={dailyHours}
           cap={cleaner.maxDailyHours}
-          barClassName="bg-teal-600"
+          barClassName="bg-accent-600"
         />
         <HourMeter
           label={t.timeline.weeklyHours}
           caption={t.timeline.weekly}
           worked={weeklyHours}
           cap={cleaner.maxWeeklyHours}
-          barClassName="bg-emerald-600"
+          barClassName="bg-success-600"
         />
       </div>
 
       <div className="flex items-center justify-between gap-2">
-        <p className="inline-flex min-w-0 items-center gap-1 truncate text-2xs text-slate-500">
-          <MapPin aria-hidden="true" className="h-3 w-3 shrink-0 text-slate-400" />
+        <p className="inline-flex min-w-0 items-center gap-1 truncate text-2xs text-fg-muted">
+          <MapPin aria-hidden="true" className="h-3 w-3 shrink-0 text-fg-faint" />
           <span className="sr-only">{t.timeline.homeArea}: </span>
           <span className="truncate">{cleaner.homeArea}</span>
         </p>
@@ -85,8 +85,8 @@ export function CleanerSummary({
           onClick={() => onRequestStatusChange(cleaner)}
           className={`inline-flex shrink-0 items-center gap-1 rounded-md border px-2 py-0.5 text-2xs font-medium transition-colors ${
             isAbsent
-              ? "border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
-              : "border-slate-200 bg-white text-slate-600 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700"
+              ? "border-success-200 bg-success-50 text-success-700 hover:bg-success-100"
+              : "border-line bg-surface text-fg-tertiary hover:border-danger-300 hover:bg-danger-50 hover:text-danger-700"
           }`}
         >
           {isAbsent ? (
