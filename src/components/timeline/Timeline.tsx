@@ -51,7 +51,9 @@ export function Timeline({
     >
       <div className="lg:overflow-x-auto">
         <div className="lg:min-w-240">
-          <div className={`hidden border-b border-line bg-surface-muted/80 ${ROW_GRID}`}>
+          <div
+            className={`hidden border-b border-line bg-surface-muted/80 ${ROW_GRID}`}
+          >
             <div className="sticky left-0 z-10 flex items-center justify-between border-r border-line bg-surface-muted px-3 py-1.5">
               <h2 className="text-2xs font-semibold tracking-wide text-fg-muted uppercase">
                 {t.timeline.cleanersHeading(state.cleaners.length)}
@@ -60,7 +62,11 @@ export function Timeline({
                 {f.hourLabel(axis.startHour)}–{f.hourLabel(axis.endHour)}
               </span>
             </div>
-            <HourLabels axis={axis} label={t.timeline.hoursAxis} className="h-8" />
+            <HourLabels
+              axis={axis}
+              label={t.timeline.hoursAxis}
+              className="h-8"
+            />
           </div>
 
           <ul
@@ -79,7 +85,7 @@ export function Timeline({
                   }`}
                 >
                   <div
-                    className={`border-b border-line-faint p-2.5 lg:sticky lg:left-0 lg:z-10 lg:border-r lg:border-b-0 lg:border-line ${
+                    className={`border-b border-line-faint p-4 lg:sticky lg:left-0 lg:z-10 lg:border-r lg:border-b-0 lg:border-line ${
                       isAbsent ? "bg-danger-50/40" : "bg-surface"
                     }`}
                   >
